@@ -3,12 +3,18 @@ using E_Commerce.Domain.Contracts;
 using E_Commerce.Persistence.Data.DataSeed;
 using E_Commerce.Persistence.Data.DbContexts;
 using E_Commerce.Persistence.Repositories;
+using E_Commerce.Presentation.Controllers;
 using E_Commerce.Services;
 using E_Commerce.Services.MappingProfiles;
+using E_Commerce.Services_Abstraction;
 using E_Commerce.ServicesAbstraction;
+using E_Commerce.Web.CustomMiddleWares;
 using E_Commerce.Web.Extensions;
+using E_Commerce.Web.Factories;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 using System.Threading.Tasks;
 
 
@@ -33,11 +39,21 @@ namespace E_Commerce.Web
             });
             builder.Services.AddScoped<IDataInitializer , DataInitializer>();
             builder.Services.AddScoped<IUnitOfWork , UnitOfWork>();
-
-            //builder.Services.AddAutoMapper(X => X.LicenseKey ="" , typeof(ProductProfile).Assembly);
-
             builder.Services.AddAutoMapper(typeof(ServicesAssemplyReference).Assembly);
             builder.Services.AddScoped<IProductService , ProductService>();
+            builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+            {
+                var config = builder.Configuration.GetConnectionString("RedisConnection");
+                return ConnectionMultiplexer.Connect(config!);
+            });
+            builder.Services.AddScoped<IBasketRepository, BasketRepository>();
+            builder.Services.AddScoped<IBasketService, BasketService>();
+            builder.Services.AddScoped<ICacheRepository , CacheRepository>();
+            builder.Services.AddScoped<ICacheService  , CacheService>();
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.InvalidModelStateResponseFactory = ApiResponseFactory.GenerateApiValidationResponse;
+            });
             #endregion
 
             var app = builder.Build();
@@ -48,6 +64,8 @@ namespace E_Commerce.Web
             #endregion
 
             #region Configure the HTTP request pipeline
+
+            app.UseMiddleware<ExceptionHandlerMiddleWare>();
 
             if (app.Environment.IsDevelopment())
             {

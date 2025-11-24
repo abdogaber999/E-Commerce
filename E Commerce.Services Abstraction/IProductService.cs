@@ -14,7 +14,7 @@ namespace E_Commerce.ServicesAbstraction
         Task<PaginatedResult<ProductDTO>> GetAllProductAsync(ProductQueryParams queryParams);
 
         // Get Product By Id
-        Task<ProductDTO> GetProductByIdAsync(int id);
+        Task<ProductDTO> GetProductAsync(int id);
 
         // Get All Brands
         Task<IEnumerable<BrandDTO>> GetAllBrandsAsync();

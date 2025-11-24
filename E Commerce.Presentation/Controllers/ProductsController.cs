@@ -1,6 +1,8 @@
-﻿using E_Commerce.ServicesAbstraction;
+﻿using E_Commerce.Presentation.Attributes;
+using E_Commerce.ServicesAbstraction;
 using E_Commerce.Shared;
 using E_Commerce.Shared.DTOs.ProductDTOs;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -21,7 +23,9 @@ namespace E_Commerce.Presentation.Controllers
             _productService = productService;
         }
 
+        // GetAllProduct
         [HttpGet]
+        [RedisCache]
         // GET : BaseUrl/api/Products
         public async Task<ActionResult<PaginatedResult<ProductDTO>>> GetAllProducts([FromQuery] ProductQueryParams queryParams)
         {
@@ -29,11 +33,12 @@ namespace E_Commerce.Presentation.Controllers
             return Ok(Products);
         }
 
+        // GetProduct
         [HttpGet("{id}")]
         // GET : BaseUrl/api/Products/1
         public async Task<ActionResult<ProductDTO>> GetProduct(int id)
         {
-            var Product = await _productService.GetProductByIdAsync(id);
+            var Product = await _productService.GetProductAsync(id);
             return Ok(Product);
         }
 

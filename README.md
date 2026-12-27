@@ -8,7 +8,7 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 - Product search, filtering, sorting, and pagination using the Specification pattern
 - User registration and login with ASP.NET Core Identity and JWT
 - Optional demo login so visitors can explore the showcase without registering first
-- Customer and Admin roles
+- Customer, Admin, and view-only DemoAdmin roles
 - Customer basket stored in Redis
 - Redis response caching for product listing
 - Repository and Unit of Work patterns
@@ -84,11 +84,14 @@ Authentication uses a separate identity database (`IdentityConnection`) and a JW
 
 Demo mode lets visitors explore the store without registering: when `DemoMode:Enabled` is `true`, `POST /api/Account/DemoLogin` signs in a shared demo customer account and returns a JWT, so the storefront can enter the demo automatically. It is enabled in `appsettings.Development.json` for showcase deployments and disabled by default in `appsettings.json`; when disabled, the endpoint returns `404`. Set `DemoMode:Enabled` to `false` to turn it off. Regular registration and login work either way.
 
-The demo account is seeded on startup while demo mode is enabled, and it can also be used through the normal login endpoint. It is a demo-only account with the Customer role:
+The demo accounts are seeded on startup while demo mode is enabled, and they can also be used through the normal login endpoint. They are demo-only accounts for exploring the showcase:
 
-| Email | Password |
-| --- | --- |
-| `demo@ecommerce.local` | `Demo@12345` |
+| Email | Password | Role |
+| --- | --- | --- |
+| `demo@ecommerce.local` | `Demo@12345` | Customer |
+| `admin@ecommerce.local` | `Admin@12345` | DemoAdmin |
+
+The demo admin account has the view-only `DemoAdmin` role: it can open the admin area and read its data, but management actions (creating, updating, or deleting) require a real `Admin` account. Admin endpoints allow `Admin` and `DemoAdmin` for reads, and `Admin` only for changes.
 
 Do not commit real credentials or production secrets.
 

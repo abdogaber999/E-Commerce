@@ -35,7 +35,7 @@ namespace E_Commerce.Persistence.Data.DataSeed
             try
             {
                 await SeedRolesAndAdminAsync();
-                await SeedDemoUserAsync();
+                await SeedDemoUsersAsync();
 
                 var HasProducts = await _dbContext.Products.AnyAsync();
                 var HasBrands = await _dbContext.ProductBrands.AnyAsync();
@@ -60,7 +60,7 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
         private async Task SeedRolesAndAdminAsync()
         {
-            foreach (var Role in new[] { "Customer", "Admin" })
+            foreach (var Role in new[] { "Customer", "Admin", "DemoAdmin" })
             {
                 if (!await _roleManager.RoleExistsAsync(Role))
                     await _roleManager.CreateAsync(new IdentityRole(Role));
@@ -87,29 +87,34 @@ namespace E_Commerce.Persistence.Data.DataSeed
                 await _userManager.AddToRoleAsync(Admin, "Admin");
         }
 
-        private async Task SeedDemoUserAsync()
+        private async Task SeedDemoUsersAsync()
         {
             if (!bool.TryParse(_configuration["DemoMode:Enabled"], out var DemoModeEnabled) || !DemoModeEnabled)
                 return;
 
-            var DemoEmail = "demo@ecommerce.local";
-            var DemoUser = await _userManager.FindByEmailAsync(DemoEmail);
+            await SeedDemoAccountAsync("demo@ecommerce.local", "Demo Customer", "Demo@12345", "Customer");
+            await SeedDemoAccountAsync("admin@ecommerce.local", "Demo Admin", "Admin@12345", "DemoAdmin");
+        }
+
+        private async Task SeedDemoAccountAsync(string Email, string DisplayName, string Password, string Role)
+        {
+            var DemoUser = await _userManager.FindByEmailAsync(Email);
             if (DemoUser is null)
             {
                 DemoUser = new AppUser
                 {
-                    DisplayName = "Demo Customer",
-                    Email = DemoEmail,
-                    UserName = DemoEmail
+                    DisplayName = DisplayName,
+                    Email = Email,
+                    UserName = Email
                 };
 
-                var Result = await _userManager.CreateAsync(DemoUser, "Demo@12345");
+                var Result = await _userManager.CreateAsync(DemoUser, Password);
                 if (!Result.Succeeded)
                     return;
             }
 
-            if (!await _userManager.IsInRoleAsync(DemoUser, "Customer"))
-                await _userManager.AddToRoleAsync(DemoUser, "Customer");
+            if (!await _userManager.IsInRoleAsync(DemoUser, Role))
+                await _userManager.AddToRoleAsync(DemoUser, Role);
         }
 
         private async Task SeedDataFromJsonAsync<T ,TKey>(string fileName , DbSet<T> dbset) where T : BaseEntity<TKey>

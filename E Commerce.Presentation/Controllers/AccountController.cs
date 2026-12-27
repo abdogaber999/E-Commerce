@@ -1,4 +1,5 @@
 using E_Commerce.Services_Abstraction;
+using E_Commerce.Shared.CommonResult;
 using E_Commerce.Shared.DTOs.AuthDTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,6 +39,22 @@ namespace E_Commerce.Presentation.Controllers
             var Result = await _authService.LoginAsync(loginDTO);
             if (Result.IsFailure)
                 return Unauthorized(Result.Errors);
+
+            return Ok(Result.Value);
+        }
+
+        // POST : BaseUrl/api/Account/DemoLogin
+        [HttpPost("DemoLogin")]
+        public async Task<ActionResult<UserDTO>> DemoLogin()
+        {
+            var Result = await _authService.DemoLoginAsync();
+            if (Result.IsFailure)
+            {
+                if (Result.Errors.Any(error => error.Type == ErrorType.NotFound))
+                    return NotFound(Result.Errors);
+
+                return BadRequest(Result.Errors);
+            }
 
             return Ok(Result.Value);
         }

@@ -7,6 +7,7 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 - Product catalog with brands and product types
 - Product search, filtering, sorting, and pagination using the Specification pattern
 - User registration and login with ASP.NET Core Identity and JWT
+- Optional demo login so visitors can explore the showcase without registering first
 - Customer and Admin roles
 - Customer basket stored in Redis
 - Redis response caching for product listing
@@ -54,6 +55,7 @@ The solution follows a layered architecture:
 | `DELETE` | `/api/Baskets/{id}` | Delete a customer basket |
 | `POST` | `/api/Account/Register` | Register a new customer account |
 | `POST` | `/api/Account/Login` | Login and get a JWT |
+| `POST` | `/api/Account/DemoLogin` | Login as the demo customer (only when demo mode is enabled) |
 | `GET` | `/api/Account` | Get the current user (requires a JWT) |
 
 ## Getting Started
@@ -79,6 +81,8 @@ Set the connection strings for your local environment in `E-Commerce.Web/appsett
 ```
 
 Authentication uses a separate identity database (`IdentityConnection`) and a JWT signing key. Set `JwtSettings:Key` to a long random value through user secrets or environment variables outside development. To seed an admin account on first run, also set `AdminUser:Email` and `AdminUser:Password` the same way; leave them empty to skip admin seeding.
+
+Demo mode lets visitors explore the store without registering: when `DemoMode:Enabled` is `true`, `POST /api/Account/DemoLogin` signs in a shared demo customer account and returns a JWT, so the storefront can enter the demo automatically. It is enabled in `appsettings.Development.json` for showcase deployments and disabled by default in `appsettings.json`; when disabled, the endpoint returns `404`. Set `DemoMode:Enabled` to `false` to turn it off. Regular registration and login work either way.
 
 Do not commit real credentials or production secrets.
 

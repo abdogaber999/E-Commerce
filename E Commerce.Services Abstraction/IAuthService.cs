@@ -12,6 +12,7 @@ namespace E_Commerce.Services_Abstraction
     {
         Task<Result<UserDTO>> RegisterAsync(RegisterDTO registerDTO);
         Task<Result<UserDTO>> LoginAsync(LoginDTO loginDTO);
+        Task<Result<UserDTO>> DemoLoginAsync();
         Task<Result<UserDTO>> GetCurrentUserAsync(string email);
     }
 }

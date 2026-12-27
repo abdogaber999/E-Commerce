@@ -1,4 +1,4 @@
-﻿using E_Commerce.Presentation.Attributes;
+using E_Commerce.Presentation.Attributes;
 using E_Commerce.ServicesAbstraction;
 using E_Commerce.Shared;
 using E_Commerce.Shared.DTOs.ProductDTOs;
@@ -12,9 +12,7 @@ using System.Threading.Tasks;
 
 namespace E_Commerce.Presentation.Controllers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ProductsController : ControllerBase
+    public class ProductsController : ApiBaseController
     {
         private readonly IProductService _productService;
 
@@ -38,8 +36,8 @@ namespace E_Commerce.Presentation.Controllers
         // GET : BaseUrl/api/Products/1
         public async Task<ActionResult<ProductDTO>> GetProduct(int id)
         {
-            var Product = await _productService.GetProductAsync(id);
-            return Ok(Product);
+            var Result = await _productService.GetProductAsync(id);
+            return Ok(Result);
         }
 
         // GET : BaseUrl/api/Products/types

@@ -1,10 +1,11 @@
-﻿using AutoMapper;
+using AutoMapper;
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities.ProductModule;
 using E_Commerce.Services.Exceptions;
 using E_Commerce.Services.Specifications;
 using E_Commerce.ServicesAbstraction;
 using E_Commerce.Shared;
+using E_Commerce.Shared.CommonResult;
 using E_Commerce.Shared.DTOs.ProductDTOs;
 using System;
 using System.Collections.Generic;
@@ -48,13 +49,14 @@ namespace E_Commerce.Services
             return _mapper.Map<IEnumerable<TypeDTO>>(Types);
         }
 
-        public async Task<ProductDTO> GetProductAsync(int id)
+        public async Task<Result<ProductDTO>> GetProductAsync(int id)
         {
             var Spec = new ProductWithTypeAndBrandSpecification(id);
             var Product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(Spec);
             if (Product is null)
-                throw new ProductNotFoundException(id);
+                return Error.NotFound("Product NotFound" , $"Product With Id {id} Is NotFound");
             return _mapper.Map<ProductDTO>(Product);
+            // Implicit Casting To Result<ProductDto>.Fail - Result<ProductDto>.Ok
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using E_Commerce.Shared;
+using E_Commerce.Shared;
+using E_Commerce.Shared.CommonResult;
 using E_Commerce.Shared.DTOs.ProductDTOs;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace E_Commerce.ServicesAbstraction
         Task<PaginatedResult<ProductDTO>> GetAllProductAsync(ProductQueryParams queryParams);
 
         // Get Product By Id
-        Task<ProductDTO> GetProductAsync(int id);
+        Task<Result<ProductDTO>> GetProductAsync(int id);
 
         // Get All Brands
         Task<IEnumerable<BrandDTO>> GetAllBrandsAsync();

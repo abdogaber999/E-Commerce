@@ -6,6 +6,8 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 
 - Product catalog with brands and product types
 - Product search, filtering, sorting, and pagination using the Specification pattern
+- User registration and login with ASP.NET Core Identity and JWT
+- Customer and Admin roles
 - Customer basket stored in Redis
 - Redis response caching for product listing
 - Repository and Unit of Work patterns
@@ -37,6 +39,7 @@ The solution follows a layered architecture:
 - Redis with StackExchange.Redis
 - AutoMapper
 - Swagger/OpenAPI
+- ASP.NET Core Identity with JWT bearer authentication
 
 ## API Overview
 
@@ -49,6 +52,9 @@ The solution follows a layered architecture:
 | `GET` | `/api/Baskets?id={id}` | Get a customer basket |
 | `POST` | `/api/Baskets` | Create or update a customer basket |
 | `DELETE` | `/api/Baskets/{id}` | Delete a customer basket |
+| `POST` | `/api/Account/Register` | Register a new customer account |
+| `POST` | `/api/Account/Login` | Login and get a JWT |
+| `GET` | `/api/Account` | Get the current user (requires a JWT) |
 
 ## Getting Started
 
@@ -66,10 +72,13 @@ Set the connection strings for your local environment in `E-Commerce.Web/appsett
 {
   "ConnectionStrings": {
     "DefaultConnection": "Server=.;Database=ECommerce;Trusted_Connection=True;TrustServerCertificate=True;",
+    "IdentityConnection": "Server=.;Database=ECommerceIdentity;Trusted_Connection=True;TrustServerCertificate=True;",
     "RedisConnection": "localhost:6379"
   }
 }
 ```
+
+Authentication uses a separate identity database (`IdentityConnection`) and a JWT signing key. Set `JwtSettings:Key` to a long random value through user secrets or environment variables outside development. To seed an admin account on first run, also set `AdminUser:Email` and `AdminUser:Password` the same way; leave them empty to skip admin seeding.
 
 Do not commit real credentials or production secrets.
 
@@ -84,7 +93,7 @@ In development, open the Swagger UI at `/swagger` on the running API host. The a
 
 ## Roadmap
 
-- [ ] Authentication and authorization with ASP.NET Core Identity and JWT
+- [x] Authentication and authorization with ASP.NET Core Identity and JWT
 - [ ] Orders, delivery methods, and checkout flow
 - [ ] Stripe payments in test mode with webhooks, plus cash on delivery
 - [ ] Angular storefront and admin area

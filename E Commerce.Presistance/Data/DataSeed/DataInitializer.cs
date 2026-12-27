@@ -35,6 +35,7 @@ namespace E_Commerce.Persistence.Data.DataSeed
             try
             {
                 await SeedRolesAndAdminAsync();
+                await SeedDemoUserAsync();
 
                 var HasProducts = await _dbContext.Products.AnyAsync();
                 var HasBrands = await _dbContext.ProductBrands.AnyAsync();
@@ -84,6 +85,31 @@ namespace E_Commerce.Persistence.Data.DataSeed
             var Result = await _userManager.CreateAsync(Admin, AdminPassword);
             if (Result.Succeeded)
                 await _userManager.AddToRoleAsync(Admin, "Admin");
+        }
+
+        private async Task SeedDemoUserAsync()
+        {
+            if (!bool.TryParse(_configuration["DemoMode:Enabled"], out var DemoModeEnabled) || !DemoModeEnabled)
+                return;
+
+            var DemoEmail = "demo@ecommerce.local";
+            var DemoUser = await _userManager.FindByEmailAsync(DemoEmail);
+            if (DemoUser is null)
+            {
+                DemoUser = new AppUser
+                {
+                    DisplayName = "Demo Customer",
+                    Email = DemoEmail,
+                    UserName = DemoEmail
+                };
+
+                var Result = await _userManager.CreateAsync(DemoUser, "Demo@12345");
+                if (!Result.Succeeded)
+                    return;
+            }
+
+            if (!await _userManager.IsInRoleAsync(DemoUser, "Customer"))
+                await _userManager.AddToRoleAsync(DemoUser, "Customer");
         }
 
         private async Task SeedDataFromJsonAsync<T ,TKey>(string fileName , DbSet<T> dbset) where T : BaseEntity<TKey>

@@ -84,6 +84,12 @@ Authentication uses a separate identity database (`IdentityConnection`) and a JW
 
 Demo mode lets visitors explore the store without registering: when `DemoMode:Enabled` is `true`, `POST /api/Account/DemoLogin` signs in a shared demo customer account and returns a JWT, so the storefront can enter the demo automatically. It is enabled in `appsettings.Development.json` for showcase deployments and disabled by default in `appsettings.json`; when disabled, the endpoint returns `404`. Set `DemoMode:Enabled` to `false` to turn it off. Regular registration and login work either way.
 
+The demo account is seeded on startup while demo mode is enabled, and it can also be used through the normal login endpoint. It is a demo-only account with the Customer role:
+
+| Email | Password |
+| --- | --- |
+| `demo@ecommerce.local` | `Demo@12345` |
+
 Do not commit real credentials or production secrets.
 
 ### Run

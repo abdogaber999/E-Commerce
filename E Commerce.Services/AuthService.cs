@@ -78,8 +78,7 @@ namespace E_Commerce.Services
                     UserName = DemoEmail
                 };
 
-                var Password = $"{Guid.NewGuid():N}Aa1!";
-                var Result = await _userManager.CreateAsync(User, Password);
+                var Result = await _userManager.CreateAsync(User, "Demo@12345");
                 if (!Result.Succeeded)
                 {
                     var Errors = Result.Errors

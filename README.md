@@ -4,7 +4,7 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 
 ## Current Features
 
-- Product catalog with brands and product types
+- Product catalog seeded with 56 products across 12 brands and 5 product types
 - Product search, filtering, sorting, and pagination using the Specification pattern
 - User registration and login with ASP.NET Core Identity and JWT
 - Seeded demo accounts so visitors can log in and try the app right away

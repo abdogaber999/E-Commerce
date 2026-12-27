@@ -1,6 +1,17 @@
 [
-  { "Name": "Tops" },
-  { "Name": "Bottoms" },
-  { "Name": "Outerwear & Dresses" },
-  { "Name": "Accessories & Footwear" }
+  {
+    "Name": "Tops"
+  },
+  {
+    "Name": "Bottoms"
+  },
+  {
+    "Name": "Outerwear & Dresses"
+  },
+  {
+    "Name": "Accessories & Footwear"
+  },
+  {
+    "Name": "Activewear"
+  }
 ]

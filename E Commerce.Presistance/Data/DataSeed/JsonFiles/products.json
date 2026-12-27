@@ -102,5 +102,349 @@
     "PictureUrl": "images/products/WoolScarf.jpg",
     "TypeId": 4,
     "BrandId": 2
+  },
+  {
+    "Name": "Essential Crew-Neck T-Shirt",
+    "Description": "A wardrobe staple in breathable cotton jersey with a regular fit that layers easily under shirts and jackets.",
+    "Price": 170,
+    "PictureUrl": "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 1
+  },
+  {
+    "Name": "Graphic Print T-Shirt",
+    "Description": "Black cotton tee with a bold front print. Pair it with jeans or shorts for an easy streetwear look.",
+    "Price": 260,
+    "PictureUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 8
+  },
+  {
+    "Name": "Long-Sleeve Denim Shirt",
+    "Description": "Washed denim shirt with snap buttons and chest pockets, soft enough to wear open over a tee.",
+    "Price": 540,
+    "PictureUrl": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 6
+  },
+  {
+    "Name": "Printed Cotton T-Shirt",
+    "Description": "Soft jersey tee with a playful chest print and a slightly relaxed cut for everyday comfort.",
+    "Price": 240,
+    "PictureUrl": "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 8
+  },
+  {
+    "Name": "Utility Street Jacket",
+    "Description": "A casual zip-up jacket with roomy pockets, made for layering on cooler days in the city.",
+    "Price": 760,
+    "PictureUrl": "https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 9
+  },
+  {
+    "Name": "Oversized Sweatshirt",
+    "Description": "Relaxed-fit sweatshirt in brushed fleece with dropped shoulders and ribbed trims.",
+    "Price": 420,
+    "PictureUrl": "https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 11
+  },
+  {
+    "Name": "Sheer Evening Top",
+    "Description": "Lightweight sheer top with long sleeves that dresses up trousers or a skirt for evenings out.",
+    "Price": 390,
+    "PictureUrl": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 10
+  },
+  {
+    "Name": "Slim Fit Two-Piece Suit",
+    "Description": "Tailored jacket and trousers in a deep navy tone, cut close for a sharp formal silhouette.",
+    "Price": 2350,
+    "PictureUrl": "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 2
+  },
+  {
+    "Name": "Distressed Skinny Jeans",
+    "Description": "Stretch denim with faded whiskering and ripped knees for a lived-in, casual finish.",
+    "Price": 680,
+    "PictureUrl": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 6
+  },
+  {
+    "Name": "Tapered Jogger Trousers",
+    "Description": "Soft tapered trousers with an elastic waist and cuffed ankles, smart enough for work and easy for weekends.",
+    "Price": 520,
+    "PictureUrl": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 5
+  },
+  {
+    "Name": "Slim Chino Pants",
+    "Description": "Cotton-blend chinos with a slim leg and clean front, a versatile base for shirts and tees alike.",
+    "Price": 560,
+    "PictureUrl": "https://images.unsplash.com/photo-1584865288642-42078afe6942?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 12
+  },
+  {
+    "Name": "Logo Print T-Shirt",
+    "Description": "Bright red tee with a chest logo print, cut in a regular fit from soft cotton.",
+    "Price": 230,
+    "PictureUrl": "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 1,
+    "BrandId": 9
+  },
+  {
+    "Name": "Ripped Denim Shorts",
+    "Description": "Light-wash shorts with frayed hems and distressed details for warm-weather outfits.",
+    "Price": 320,
+    "PictureUrl": "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 1
+  },
+  {
+    "Name": "Straight Fit Jeans",
+    "Description": "Classic straight-leg jeans in sturdy indigo denim that holds its shape wear after wear.",
+    "Price": 720,
+    "PictureUrl": "https://images.unsplash.com/photo-1565084888279-aca607ecce0c?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 6
+  },
+  {
+    "Name": "Light Wash Skinny Jeans",
+    "Description": "Pale blue skinny jeans with comfortable stretch and a mid-rise waist.",
+    "Price": 640,
+    "PictureUrl": "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 8
+  },
+  {
+    "Name": "Wide-Leg Black Jeans",
+    "Description": "Relaxed wide-leg jeans in washed black denim with a high-rise fit.",
+    "Price": 780,
+    "PictureUrl": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 2
+  },
+  {
+    "Name": "Trucker Denim Jacket",
+    "Description": "The original trucker silhouette in dark indigo denim with metal buttons and flap pockets.",
+    "Price": 980,
+    "PictureUrl": "https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 6
+  },
+  {
+    "Name": "Camel Wrap Coat",
+    "Description": "Long wrap coat in a warm camel shade with a tie belt and wide lapels for polished winter layering.",
+    "Price": 1580,
+    "PictureUrl": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 5
+  },
+  {
+    "Name": "Red Evening Gown",
+    "Description": "Floor-length gown with a flowing skirt that moves beautifully, made for formal occasions.",
+    "Price": 1850,
+    "PictureUrl": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 5
+  },
+  {
+    "Name": "Floral Fit-and-Flare Dress",
+    "Description": "Red floral dress with a fitted waist and full skirt, finished with short sleeves and a belt.",
+    "Price": 840,
+    "PictureUrl": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 10
+  },
+  {
+    "Name": "Biker Leather Jacket",
+    "Description": "Asymmetric zip biker jacket in supple black leather with quilted shoulders.",
+    "Price": 1750,
+    "PictureUrl": "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 8
+  },
+  {
+    "Name": "Floral Wrap Dress",
+    "Description": "Breezy wrap dress with a floral print and flutter sleeves, perfect for summer days by the sea.",
+    "Price": 690,
+    "PictureUrl": "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 1
+  },
+  {
+    "Name": "Hooded Utility Jacket",
+    "Description": "Khaki utility jacket with a drawstring hood and plenty of pockets for everyday carry.",
+    "Price": 920,
+    "PictureUrl": "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 3,
+    "BrandId": 11
+  },
+  {
+    "Name": "Striped Wide-Leg Pants",
+    "Description": "High-waist wide-leg pants with vertical stripes that lengthen the silhouette.",
+    "Price": 610,
+    "PictureUrl": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 10
+  },
+  {
+    "Name": "Retro Leather Sneakers",
+    "Description": "Low-top leather sneakers in a tan and white colorway with a cushioned sole for all-day walking.",
+    "Price": 1650,
+    "PictureUrl": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 3
+  },
+  {
+    "Name": "Basketball Shoes",
+    "Description": "High-top court shoes with responsive cushioning and ankle support for quick cuts and jumps.",
+    "Price": 1900,
+    "PictureUrl": "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 3
+  },
+  {
+    "Name": "Leather Ankle Boots",
+    "Description": "Brown leather boots with a rugged sole and padded collar, built for cold and wet days.",
+    "Price": 1420,
+    "PictureUrl": "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 2
+  },
+  {
+    "Name": "Floral Stiletto Heels",
+    "Description": "Pointed stiletto pumps in a vivid floral print that lifts dresses and tailored looks alike.",
+    "Price": 880,
+    "PictureUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 5
+  },
+  {
+    "Name": "Canvas Tote Bag",
+    "Description": "Roomy canvas tote with sturdy handles, sized for groceries, books, and daily essentials.",
+    "Price": 210,
+    "PictureUrl": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 1
+  },
+  {
+    "Name": "Structured Top-Handle Bag",
+    "Description": "Structured handbag in smooth red leather with a top handle and detachable shoulder strap.",
+    "Price": 1150,
+    "PictureUrl": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 5
+  },
+  {
+    "Name": "Leather Belt",
+    "Description": "Full-grain brown leather belt with a brushed metal buckle that pairs with jeans and chinos.",
+    "Price": 290,
+    "PictureUrl": "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 6
+  },
+  {
+    "Name": "Classic Baseball Cap",
+    "Description": "Plain white six-panel cap with an adjustable strap for a clean, sporty finish.",
+    "Price": 240,
+    "PictureUrl": "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 3
+  },
+  {
+    "Name": "Wayfarer Sunglasses",
+    "Description": "Timeless wayfarer frames with dark UV-protective lenses for bright days.",
+    "Price": 340,
+    "PictureUrl": "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 9
+  },
+  {
+    "Name": "Smart Watch",
+    "Description": "Minimalist smart watch with activity tracking, notifications, and a soft silicone strap.",
+    "Price": 1250,
+    "PictureUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 4
+  },
+  {
+    "Name": "Embroidered Baseball Cap",
+    "Description": "Washed cotton cap with a small embroidered motif and an adjustable back strap.",
+    "Price": 220,
+    "PictureUrl": "https://images.unsplash.com/photo-1534215754734-18e55d13e346?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 9
+  },
+  {
+    "Name": "Everyday Backpack",
+    "Description": "Padded laptop backpack with a front pocket and water-repellent finish for commute and travel.",
+    "Price": 760,
+    "PictureUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 4,
+    "BrandId": 7
+  },
+  {
+    "Name": "Relaxed Fit Trousers",
+    "Description": "Easy wide-leg trousers in a soft blue tone with side pockets and a comfortable waist.",
+    "Price": 540,
+    "PictureUrl": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 2,
+    "BrandId": 12
+  },
+  {
+    "Name": "High-Waist Training Leggings",
+    "Description": "Supportive high-waist leggings in stretch fabric that stays put through squats and stretches.",
+    "Price": 620,
+    "PictureUrl": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 5,
+    "BrandId": 3
+  },
+  {
+    "Name": "Seamless Workout Set",
+    "Description": "Matching seamless set with a supportive top and sculpting leggings for studio training.",
+    "Price": 890,
+    "PictureUrl": "https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 5,
+    "BrandId": 8
+  },
+  {
+    "Name": "Cross-Back Sports Bra",
+    "Description": "Medium-support sports bra with a cross-back design and breathable, sweat-wicking fabric.",
+    "Price": 460,
+    "PictureUrl": "https://images.unsplash.com/photo-1552196563-55cd4e45efb3?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 5,
+    "BrandId": 7
+  },
+  {
+    "Name": "Training Joggers",
+    "Description": "Tapered training joggers with zip pockets and elastic cuffs, made to move with you.",
+    "Price": 480,
+    "PictureUrl": "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 5,
+    "BrandId": 4
+  },
+  {
+    "Name": "Racerback Training Tank",
+    "Description": "Lightweight racerback tank that keeps you cool through heavy lifting sessions.",
+    "Price": 300,
+    "PictureUrl": "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 5,
+    "BrandId": 7
+  },
+  {
+    "Name": "Flex Yoga Leggings",
+    "Description": "Buttery-soft leggings with four-way stretch for yoga, pilates, and stretching routines.",
+    "Price": 560,
+    "PictureUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
+    "TypeId": 5,
+    "BrandId": 10
   }
 ]

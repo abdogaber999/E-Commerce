@@ -36,21 +36,7 @@ namespace E_Commerce.Persistence.Data.DataSeed
             {
                 await SeedRolesAndAdminAsync();
                 await SeedDemoUsersAsync();
-
-                var HasProducts = await _dbContext.Products.AnyAsync();
-                var HasBrands = await _dbContext.ProductBrands.AnyAsync();
-                var HasTypes = await _dbContext.ProductTypes.AnyAsync();
-                if (HasProducts && HasBrands && HasTypes) return;
-
-                if(!HasBrands)
-                   await SeedDataFromJsonAsync<ProductBrand ,int>("brands.json" , _dbContext.ProductBrands);
-                if(!HasTypes)
-                   await SeedDataFromJsonAsync<ProductType ,int>("types.json" , _dbContext.ProductTypes); 
-                await _dbContext.SaveChangesAsync();
-
-                if(!HasProducts)
-                   await SeedDataFromJsonAsync<Product ,int>("products.json" , _dbContext.Products);
-                await _dbContext.SaveChangesAsync();
+                await SeedCatalogAsync();
             }
             catch (Exception ex)
             {
@@ -114,32 +100,78 @@ namespace E_Commerce.Persistence.Data.DataSeed
                 await _userManager.AddToRoleAsync(DemoUser, Role);
         }
 
-        private async Task SeedDataFromJsonAsync<T ,TKey>(string fileName , DbSet<T> dbset) where T : BaseEntity<TKey>
+        private async Task SeedCatalogAsync()
         {
+            var Brands = await ReadSeedDataAsync<ProductBrand>("brands.json");
+            var Types = await ReadSeedDataAsync<ProductType>("types.json");
 
+            // BrandId and TypeId in products.json refer to the order of the
+            // entries in brands.json and types.json, so keep the actual
+            // database ids in the same order.
+            var BrandIds = await EnsureSeedDataAsync(Brands, _dbContext.ProductBrands, brand => brand.Name);
+            var TypeIds = await EnsureSeedDataAsync(Types, _dbContext.ProductTypes, type => type.Name);
+
+            var Products = await ReadSeedDataAsync<Product>("products.json");
+            var ExistingNames = await _dbContext.Products.Select(product => product.Name).ToListAsync();
+
+            foreach (var Product in Products)
+            {
+                if (ExistingNames.Contains(Product.Name, StringComparer.OrdinalIgnoreCase))
+                    continue;
+
+                Product.BrandId = BrandIds[Product.BrandId - 1];
+                Product.TypeId = TypeIds[Product.TypeId - 1];
+                await _dbContext.Products.AddAsync(Product);
+            }
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        private async Task<List<int>> EnsureSeedDataAsync<T>(List<T> seedData, DbSet<T> dbset, Func<T, string> getName)
+            where T : BaseEntity<int>
+        {
+            var Existing = await dbset.ToListAsync();
+            var Ids = new List<int>();
+
+            foreach (var Item in seedData)
+            {
+                var Match = Existing.FirstOrDefault(existing =>
+                    string.Equals(getName(existing), getName(Item), StringComparison.OrdinalIgnoreCase));
+
+                if (Match is null)
+                {
+                    await dbset.AddAsync(Item);
+                    Match = Item;
+                }
+
+                Ids.Add(Match.Id);
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            // Newly added rows only get their ids after saving.
+            for (int i = 0; i < seedData.Count; i++)
+            {
+                if (Ids[i] == 0)
+                    Ids[i] = seedData[i].Id;
+            }
+
+            return Ids;
+        }
+
+        private async Task<List<T>> ReadSeedDataAsync<T>(string fileName)
+        {
             var FilePath = @"..\E Commerce.Presistance\Data\DataSeed\JsonFiles\" + fileName;
             if (!File.Exists(FilePath)) throw new FileNotFoundException($"File {fileName} Is Not Exists");
 
-            try
+            using var dataStream = File.OpenRead(FilePath);
+
+            var data = await JsonSerializer.DeserializeAsync<List<T>>(dataStream, new JsonSerializerOptions()
             {
-                using var dataStream = File.OpenRead(FilePath);
+                PropertyNameCaseInsensitive = true
+            });
 
-                var data = await JsonSerializer.DeserializeAsync<List<T>>(dataStream ,new JsonSerializerOptions()
-                { 
-                    PropertyNameCaseInsensitive = true
-                });
-                if (data is not null)
-                {
-                  await dbset.AddRangeAsync(data);
-                }
-
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine($"Error While Reading JSON Folw {ex}");
-                return;
-            }
-
+            return data ?? new List<T>();
         }
     }
 }

@@ -89,9 +89,6 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
         private async Task SeedDemoUsersAsync()
         {
-            if (!bool.TryParse(_configuration["DemoMode:Enabled"], out var DemoModeEnabled) || !DemoModeEnabled)
-                return;
-
             await SeedDemoAccountAsync("demo@ecommerce.local", "Demo Customer", "Demo@12345", "Customer");
             await SeedDemoAccountAsync("admin@ecommerce.local", "Demo Admin", "Admin@12345", "DemoAdmin");
         }

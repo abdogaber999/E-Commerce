@@ -43,22 +43,6 @@ namespace E_Commerce.Presentation.Controllers
             return Ok(Result.Value);
         }
 
-        // POST : BaseUrl/api/Account/DemoLogin
-        [HttpPost("DemoLogin")]
-        public async Task<ActionResult<UserDTO>> DemoLogin()
-        {
-            var Result = await _authService.DemoLoginAsync();
-            if (Result.IsFailure)
-            {
-                if (Result.Errors.Any(error => error.Type == ErrorType.NotFound))
-                    return NotFound(Result.Errors);
-
-                return BadRequest(Result.Errors);
-            }
-
-            return Ok(Result.Value);
-        }
-
         // GET : BaseUrl/api/Account
         [Authorize]
         [HttpGet]

@@ -1,6 +1,6 @@
-# E-Commerce API
+# E-Commerce — ASP.NET Core API and Angular Storefront
 
-A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, SQL Server, and Redis. The project is being developed as a full-stack portfolio project, with an Angular storefront planned on top of this API.
+A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework Core, SQL Server, Redis) with an Angular storefront and admin area in the `client` folder. Built as a portfolio project that can be tried end to end with the seeded demo accounts below.
 
 ## Current Features
 
@@ -20,6 +20,8 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 - Result pattern for service-level success and failure handling
 - Database migration and seed data on startup
 - Swagger/OpenAPI documentation in development
+- Angular storefront: home, shop with search/filters/sorting/pagination, product details, basket, checkout, and order history
+- Angular admin area: dashboard stats, order management, and product list (view-only for the demo admin)
 
 ## Architecture
 
@@ -34,6 +36,7 @@ The solution follows a layered architecture:
 | `E Commerce.Presentation` | API controllers and presentation attributes |
 | `E Commerce.Shared` | DTOs, query parameters, pagination, and shared result types |
 | `E-Commerce.Web` | ASP.NET Core host, dependency injection, middleware, and configuration |
+| `client` | Angular storefront and admin area |
 
 ## Tech Stack
 
@@ -45,6 +48,8 @@ The solution follows a layered architecture:
 - Swagger/OpenAPI
 - ASP.NET Core Identity with JWT bearer authentication
 - Stripe.net for card payments
+- Angular with standalone components, signals, and reactive forms
+- Stripe Elements for card entry at checkout
 
 ## API Overview
 
@@ -137,12 +142,24 @@ dotnet run --project "E-Commerce.Web/E-Commerce.Web.csproj"
 
 In development, open the Swagger UI at `/swagger` on the running API host. The application applies database migrations and seeds initial data on startup.
 
+### Run the Angular client
+
+With the API running on `https://localhost:7234` (CORS is enabled for the Angular dev server):
+
+```bash
+cd client
+npm install
+npm start
+```
+
+Then open `http://localhost:4200`. Log in with one of the demo accounts above — the login page can fill them in with one click — add products to the basket, and check out with cash on delivery, or with the Stripe test card once test keys are configured (the publishable key goes in `client/src/environments/environment.ts`). See `client/README.md` for details.
+
 ## Roadmap
 
 - [x] Authentication and authorization with ASP.NET Core Identity and JWT
 - [x] Orders, delivery methods, and checkout flow
 - [x] Stripe payments in test mode with webhooks, plus cash on delivery
-- [ ] Angular storefront and admin area
+- [x] Angular storefront and admin area
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests
 - [ ] Docker Compose and GitHub Actions CI

@@ -4,11 +4,10 @@ import { RouterLink } from '@angular/router';
 import { Product } from '../core/models';
 import { BasketService } from '../core/services/basket.service';
 import { ToastService } from '../core/services/toast.service';
-import { StockBadge } from './stock-badge';
 
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, DecimalPipe, StockBadge],
+  imports: [RouterLink, DecimalPipe],
   template: `
     <article class="product-card card">
       <a [routerLink]="['/shop', product().id]" class="thumb">
@@ -18,13 +17,9 @@ import { StockBadge } from './stock-badge';
       <div class="body">
         <span class="brand">{{ product().productBrand }}</span>
         <a [routerLink]="['/shop', product().id]" class="name">{{ product().name }}</a>
-        <app-stock-badge [stock]="product().stockQuantity" />
         <div class="row">
           <span class="price">EGP {{ product().price | number: '1.0-0' }}</span>
-          <button type="button" class="btn btn-sm" [disabled]="product().stockQuantity <= 0"
-                  (click)="addToBasket()">
-            {{ product().stockQuantity <= 0 ? 'Out of stock' : 'Add to basket' }}
-          </button>
+          <button type="button" class="btn btn-sm" (click)="addToBasket()">Add to basket</button>
         </div>
       </div>
     </article>
@@ -42,7 +37,6 @@ import { StockBadge } from './stock-badge';
     .name:hover { color: var(--accent); }
     .row { margin-top: auto; padding-top: .7rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
     .price { font-weight: 700; }
-    .btn[disabled] { opacity: .45; cursor: not-allowed; }
   `,
 })
 export class ProductCard {
@@ -53,7 +47,7 @@ export class ProductCard {
   addToBasket(): void {
     this.basket.addItem(this.product()).subscribe({
       next: () => this.toast.success(`${this.product().name} added to your basket.`),
-      error: (err: Error) => this.toast.error(err.message || 'Could not add the item. Is the API running?'),
+      error: () => this.toast.error('Could not add the item. Is the API running?'),
     });
   }
 }

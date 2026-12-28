@@ -11,7 +11,6 @@ A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework 
 - Customer, Admin, and view-only DemoAdmin roles
 - Customer basket stored in Redis
 - Orders with delivery methods, shipping address, and order history
-- Product inventory: stock is reserved when an order is placed, released on cancellation or failed payment, and products with 10 or fewer left show an "Only X left" badge in the store
 - Card payments through Paymob (test mode, Unified Checkout) and Stripe (test mode) with verified callbacks/webhooks, plus cash on delivery
 - Admin order management with a view-only DemoAdmin role
 - Redis response caching for product listing
@@ -200,7 +199,6 @@ message while that happens.
 - [x] Orders, delivery methods, and checkout flow
 - [x] Stripe and Paymob payments in test mode with verified callbacks, plus cash on delivery
 - [x] Angular storefront and admin area
-- [x] Product inventory with low-stock indicators
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests
 - [x] Free hosted demo deployment (Render, Neon, Upstash, Cloudflare Pages)

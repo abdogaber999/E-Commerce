@@ -11,6 +11,7 @@ namespace E_Commerce.Shared.DTOs.OrderDTOs
         public decimal DeliveryCost { get; set; }
         public decimal Total { get; set; }
         public string? ClientSecret { get; set; }
+        public string? PaymobCheckoutUrl { get; set; }
         public AddressDTO ShippingAddress { get; set; } = default!;
         public string DeliveryMethod { get; set; } = default!;
         public ICollection<OrderItemDTO> Items { get; set; } = [];

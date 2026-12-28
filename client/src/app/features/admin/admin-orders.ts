@@ -2,7 +2,7 @@ import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Order, OrderStatus } from '../../core/models';
+import { Order, OrderStatus, paymentMethodLabel } from '../../core/models';
 import { AccountService } from '../../core/services/account.service';
 import { OrderService } from '../../core/services/order.service';
 import { apiErrorMessage, ToastService } from '../../core/services/toast.service';
@@ -28,7 +28,7 @@ import { StatusBadge } from '../../shared/status-badge';
                 <td><strong>#{{ order.id }}</strong></td>
                 <td>{{ order.buyerEmail }}</td>
                 <td>{{ order.orderDate | date: 'mediumDate' }}</td>
-                <td>{{ order.paymentMethod === 'Card' ? 'Card' : 'Cash on delivery' }}</td>
+                <td>{{ paymentMethodLabel(order.paymentMethod) }}</td>
                 <td>EGP {{ order.total | number: '1.0-0' }}</td>
                 <td><app-status-badge [status]="order.status" /></td>
                 <td>
@@ -60,6 +60,7 @@ import { StatusBadge } from '../../shared/status-badge';
   `,
 })
 export class AdminOrders implements OnInit {
+  readonly paymentMethodLabel = paymentMethodLabel;
   account = inject(AccountService);
   private orderService = inject(OrderService);
   private toast = inject(ToastService);

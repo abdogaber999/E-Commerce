@@ -19,7 +19,8 @@ namespace E_Commerce.Services.MappingProfiles
                 .ForMember(dest => dest.DeliveryMethod, opt => opt.MapFrom(src => src.DeliveryMethod.ShortName))
                 .ForMember(dest => dest.DeliveryCost, opt => opt.MapFrom(src => src.DeliveryMethod.Cost))
                 .ForMember(dest => dest.Total, opt => opt.MapFrom(src => src.GetTotal()))
-                .ForMember(dest => dest.ClientSecret, opt => opt.Ignore());
+                .ForMember(dest => dest.ClientSecret, opt => opt.Ignore())
+                .ForMember(dest => dest.PaymobCheckoutUrl, opt => opt.Ignore());
         }
     }
 

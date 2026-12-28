@@ -11,7 +11,7 @@ A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework 
 - Customer, Admin, and view-only DemoAdmin roles
 - Customer basket stored in Redis
 - Orders with delivery methods, shipping address, and order history
-- Card payments through Stripe (test mode) with webhook confirmation, plus cash on delivery
+- Card payments through Paymob (test mode, Unified Checkout) and Stripe (test mode) with verified callbacks/webhooks, plus cash on delivery
 - Admin order management with a view-only DemoAdmin role
 - Redis response caching for product listing
 - Repository and Unit of Work patterns
@@ -47,7 +47,7 @@ The solution follows a layered architecture:
 - AutoMapper
 - Swagger/OpenAPI
 - ASP.NET Core Identity with JWT bearer authentication
-- Stripe.net for card payments
+- Stripe.net and the Paymob Intention API for card payments
 - Angular with standalone components, signals, and reactive forms
 - Stripe Elements for card entry at checkout
 
@@ -71,6 +71,8 @@ The solution follows a layered architecture:
 | `GET` | `/api/Orders/{id}` | Get one of the current user's orders (requires a JWT) |
 | `POST` | `/api/Payments/{basketId}` | Create or update a Stripe PaymentIntent for a basket (requires a JWT) |
 | `POST` | `/api/Payments/webhook` | Stripe webhook for payment confirmation |
+| `POST` | `/api/Payments/paymob/{orderId}` | Create a Paymob checkout for a pending Paymob order (requires a JWT) |
+| `POST` | `/api/Payments/paymob/callback` | Paymob transaction processed callback (HMAC verified) |
 | `GET` | `/api/Admin/Orders` | List all orders (Admin or DemoAdmin) |
 | `PATCH` | `/api/Admin/Orders/{id}/Status` | Update an order status (Admin only) |
 
@@ -111,7 +113,30 @@ These are demo accounts for trying the app only. Change or remove them before an
 
 ### Payments
 
-Checkout supports cash on delivery and card payments through Stripe in test mode. Order totals are always calculated on the server from database prices and the selected delivery method. For card orders, the API creates a Stripe PaymentIntent and returns its client secret; the order is marked as paid only after Stripe confirms the payment through the webhook.
+Checkout supports cash on delivery and card payments through Paymob or Stripe, both in test mode. Order totals are always calculated on the server from database prices and the selected delivery method.
+
+### Paymob (card payments in Egypt)
+
+Paymob is the card option that completes in the live demo, since Stripe does not onboard businesses in Egypt. The API creates a Paymob payment intention for the saved order (the order id is sent as `special_reference`), the customer pays on Paymob's hosted Unified Checkout page, and the order is marked as paid only after the HMAC-verified transaction processed callback confirms it. The browser redirect back to `/checkout/payment-result` is for display only; that page reads the order status from the API.
+
+To enable it, create a free Paymob account, keep the dashboard in **Test mode**, and set the test values through user secrets or environment variables (never commit real keys):
+
+| Setting | Environment variable | Where to find it |
+| --- | --- | --- |
+| `PaymobSettings:SecretKey` | `PaymobSettings__SecretKey` | Dashboard → Settings → API Keys (test secret key, `sk_test_...`) |
+| `PaymobSettings:PublicKey` | `PaymobSettings__PublicKey` | Dashboard → Settings → API Keys (test public key, `pk_test_...`) |
+| `PaymobSettings:HmacSecret` | `PaymobSettings__HmacSecret` | Dashboard → Settings → Account Info (HMAC secret) |
+| `PaymobSettings:CardIntegrationId` | `PaymobSettings__CardIntegrationId` | Dashboard → Developers → Payment Integrations (test online card integration id) |
+| `PaymobSettings:NotificationUrl` | `PaymobSettings__NotificationUrl` | Public API URL + `/api/Payments/paymob/callback` |
+| `PaymobSettings:ClientUrl` | `PaymobSettings__ClientUrl` | Public Angular URL, used for the payment result redirect |
+
+The secret key and the card integration id must both be test mode (or both live); mixing them makes Paymob reject the intention. In the Paymob dashboard, also set the integration's transaction processed callback to the same notification URL. For local testing the callback needs a public HTTPS tunnel (for example `cloudflared tunnel --url https://localhost:7234`) because Paymob cannot call `localhost`.
+
+Pay with a Paymob test card to complete a trial purchase: Visa `4111 1111 1111 1111` or Mastercard `5123 4567 8901 2346`, expiry `01/39`, CVV `123`. Without Paymob settings configured, choosing Paymob at checkout returns a clear error and cash on delivery orders still work; a pending Paymob order can be paid later from its order details page.
+
+### Stripe
+
+Order totals are always calculated on the server from database prices and the selected delivery method. For card orders, the API creates a Stripe PaymentIntent and returns its client secret; the order is marked as paid only after Stripe confirms the payment through the webhook.
 
 To try card payments, create a free Stripe account, switch the dashboard to test mode, and set the test keys through user secrets or environment variables (never commit real keys):
 
@@ -172,7 +197,7 @@ message while that happens.
 
 - [x] Authentication and authorization with ASP.NET Core Identity and JWT
 - [x] Orders, delivery methods, and checkout flow
-- [x] Stripe payments in test mode with webhooks, plus cash on delivery
+- [x] Stripe and Paymob payments in test mode with verified callbacks, plus cash on delivery
 - [x] Angular storefront and admin area
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests

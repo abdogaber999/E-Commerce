@@ -45,6 +45,12 @@ export const routes: Routes = [
     title: 'Order placed — Maison',
   },
   {
+    path: 'checkout/payment-result',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/checkout/payment-result').then((m) => m.PaymentResult),
+    title: 'Payment result — Maison',
+  },
+  {
     path: 'orders',
     canActivate: [authGuard],
     loadComponent: () => import('./features/orders/orders').then((m) => m.Orders),

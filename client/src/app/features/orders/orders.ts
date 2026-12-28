@@ -1,7 +1,7 @@
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Order } from '../../core/models';
+import { Order, paymentMethodLabel } from '../../core/models';
 import { OrderService } from '../../core/services/order.service';
 import { StatusBadge } from '../../shared/status-badge';
 
@@ -35,7 +35,7 @@ import { StatusBadge } from '../../shared/status-badge';
                   <td><strong>#{{ order.id }}</strong></td>
                   <td>{{ order.orderDate | date: 'mediumDate' }}</td>
                   <td>{{ itemCount(order) }}</td>
-                  <td>{{ order.paymentMethod === 'Card' ? 'Card' : 'Cash on delivery' }}</td>
+                  <td>{{ paymentMethodLabel(order.paymentMethod) }}</td>
                   <td>EGP {{ order.total | number: '1.0-0' }}</td>
                   <td><app-status-badge [status]="order.status" /></td>
                   <td><a [routerLink]="['/orders', order.id]" class="view">View</a></td>
@@ -53,6 +53,7 @@ import { StatusBadge } from '../../shared/status-badge';
   `,
 })
 export class Orders implements OnInit {
+  readonly paymentMethodLabel = paymentMethodLabel;
   private orderService = inject(OrderService);
   orders = signal<Order[]>([]);
   loading = signal(true);

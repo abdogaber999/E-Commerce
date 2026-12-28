@@ -43,6 +43,15 @@ namespace E_Commerce.Services
             return new PaginatedResult<ProductDTO>(queryParams.PageIndex, CountOfReturnedData, CountOfAllProducts, DataToReturn);
         }
 
+        public async Task<IEnumerable<ProductDTO>> GetOffersAsync(int count = 8)
+        {
+            var Spec = new ProductOffersSpecification();
+            var Products = await _unitOfWork.GetRepository<Product, int>().GetAllAsync(Spec);
+            return _mapper.Map<IEnumerable<ProductDTO>>(Products)
+                .OrderByDescending(product => product.DiscountPercentage)
+                .Take(count <= 0 ? 8 : count);
+        }
+
         public async Task<IEnumerable<TypeDTO>> GetAllTypesAsync()
         {
            var Types = await _unitOfWork.GetRepository<ProductType , int>().GetAllAsync();

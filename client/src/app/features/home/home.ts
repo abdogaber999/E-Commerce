@@ -2,11 +2,12 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Brand, Product, ProductType } from '../../core/models';
 import { ProductService } from '../../core/services/product.service';
+import { OffersSlider } from '../../shared/offers-slider';
 import { ProductCard } from '../../shared/product-card';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ProductCard],
+  imports: [RouterLink, ProductCard, OffersSlider],
   template: `
     <section class="hero">
       <div class="container hero-inner">
@@ -26,6 +27,10 @@ import { ProductCard } from '../../shared/product-card';
         </div>
       </div>
     </section>
+
+    <div class="container">
+      <app-offers-slider [offers]="offers()" />
+    </div>
 
     <section class="container section">
       <div class="section-head">
@@ -98,6 +103,7 @@ import { ProductCard } from '../../shared/product-card';
 export class Home implements OnInit {
   private productService = inject(ProductService);
   featured = signal<Product[]>([]);
+  offers = signal<Product[]>([]);
   heroProduct = signal<Product | null>(null);
   brands = signal<Brand[]>([]);
   types = signal<ProductType[]>([]);
@@ -113,6 +119,7 @@ export class Home implements OnInit {
       },
       error: () => this.loading.set(false),
     });
+    this.productService.getOffers(8).subscribe({ next: (o) => this.offers.set(o) });
     this.productService.getBrands().subscribe({ next: (b) => this.brands.set(b) });
     this.productService.getTypes().subscribe({
       next: (t) => {

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using E_Commerce.Domain.Entities.ProductModule;
 using E_Commerce.Shared.DTOs.ProductDTOs;
 using System;
@@ -17,7 +17,11 @@ namespace E_Commerce.Services.MappingProfiles
             CreateMap<Product, ProductDTO>()
                 .ForMember(dest => dest.ProductType, opt => opt.MapFrom(src => src.ProductType.Name))
                 .ForMember(dest => dest.ProductBrand, opt => opt.MapFrom(src => src.ProductBrand.Name))
-                .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<ProductPictureUrlResolver>());
+                .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<ProductPictureUrlResolver>())
+                .ForMember(dest => dest.DiscountPercentage, opt => opt.MapFrom(src =>
+                    src.OldPrice.HasValue && src.OldPrice.Value > src.Price
+                        ? (int)Math.Round((src.OldPrice.Value - src.Price) / src.OldPrice.Value * 100)
+                        : 0));
             CreateMap<ProductType, TypeDTO>().ReverseMap();
         }
         

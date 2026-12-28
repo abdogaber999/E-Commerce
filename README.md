@@ -5,6 +5,7 @@ A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework 
 ## Current Features
 
 - Product catalog seeded with 56 products across 12 brands and 5 product types
+- Product offers with old/new pricing and discount percentages, showcased in an auto-rotating slider on the home page
 - Product search, filtering, sorting, and pagination using the Specification pattern
 - User registration and login with ASP.NET Core Identity and JWT
 - Seeded demo accounts so visitors can log in and try the app right away
@@ -58,6 +59,7 @@ The solution follows a layered architecture:
 | --- | --- | --- |
 | `GET` | `/api/Products` | List products with search, filtering, sorting, and pagination |
 | `GET` | `/api/Products/{id}` | Get a product by id |
+| `GET` | `/api/Products/offers` | List discounted products, biggest discount first |
 | `GET` | `/api/Products/brands` | List product brands |
 | `GET` | `/api/Products/types` | List product types |
 | `GET` | `/api/Baskets?id={id}` | Get a customer basket |

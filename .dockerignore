@@ -1,0 +1,8 @@
+.git
+client
+**/bin
+**/obj
+**/.vs
+*.user
+README.md
+docs

@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../core/models';
@@ -7,7 +7,7 @@ import { ToastService } from '../core/services/toast.service';
 
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, DecimalPipe],
   template: `
     <article class="product-card card">
       <a [routerLink]="['/shop', product().id]" class="thumb">
@@ -18,7 +18,7 @@ import { ToastService } from '../core/services/toast.service';
         <span class="brand">{{ product().productBrand }}</span>
         <a [routerLink]="['/shop', product().id]" class="name">{{ product().name }}</a>
         <div class="row">
-          <span class="price">{{ product().price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+          <span class="price">EGP {{ product().price | number: '1.0-0' }}</span>
           <button type="button" class="btn btn-sm" (click)="addToBasket()">Add to basket</button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Order } from '../../core/models';
@@ -7,7 +7,7 @@ import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-order-details',
-  imports: [RouterLink, CurrencyPipe, DatePipe, StatusBadge],
+  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge],
   template: `
     <div class="container">
       @if (loading()) {
@@ -34,18 +34,18 @@ import { StatusBadge } from '../../shared/status-badge';
                 <img [src]="item.pictureUrl" [alt]="item.productName" />
                 <div class="item-info">
                   <span class="item-name">{{ item.productName }}</span>
-                  <span class="item-meta">{{ item.price | currency: 'EGP' : 'symbol' : '1.0-0' }} &times; {{ item.quantity }}</span>
+                  <span class="item-meta">EGP {{ item.price | number: '1.0-0' }} &times; {{ item.quantity }}</span>
                 </div>
-                <strong>{{ item.price * item.quantity | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong>
+                <strong>EGP {{ item.price * item.quantity | number: '1.0-0' }}</strong>
               </div>
             }
           </div>
 
           <aside class="card summary">
             <h2>Summary</h2>
-            <div class="row"><span>Subtotal</span><span>{{ order()!.subtotal | currency: 'EGP' : 'symbol' : '1.0-0' }}</span></div>
-            <div class="row"><span>Delivery ({{ order()!.deliveryMethod }})</span><span>{{ order()!.deliveryCost | currency: 'EGP' : 'symbol' : '1.0-0' }}</span></div>
-            <div class="row total"><span>Total</span><strong>{{ order()!.total | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong></div>
+            <div class="row"><span>Subtotal</span><span>EGP {{ order()!.subtotal | number: '1.0-0' }}</span></div>
+            <div class="row"><span>Delivery ({{ order()!.deliveryMethod }})</span><span>EGP {{ order()!.deliveryCost | number: '1.0-0' }}</span></div>
+            <div class="row total"><span>Total</span><strong>EGP {{ order()!.total | number: '1.0-0' }}</strong></div>
             <hr />
             <h3>Payment</h3>
             <p>{{ order()!.paymentMethod === 'Card' ? 'Card (Stripe)' : 'Cash on delivery' }}</p>

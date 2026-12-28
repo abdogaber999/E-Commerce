@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Order } from '../../core/models';
@@ -8,14 +8,14 @@ import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, CurrencyPipe, DatePipe, StatusBadge],
+  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge],
   template: `
     @if (loading()) {
       <div class="spinner"></div>
     } @else {
       <div class="stats">
         <div class="stat card"><span class="stat-label">Orders</span><strong>{{ orders().length }}</strong></div>
-        <div class="stat card"><span class="stat-label">Revenue</span><strong>{{ revenue() | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong></div>
+        <div class="stat card"><span class="stat-label">Revenue</span><strong>EGP {{ revenue() | number: '1.0-0' }}</strong></div>
         <div class="stat card"><span class="stat-label">Pending orders</span><strong>{{ pendingCount() }}</strong></div>
         <div class="stat card"><span class="stat-label">Products</span><strong>{{ productCount() }}</strong></div>
       </div>
@@ -36,7 +36,7 @@ import { StatusBadge } from '../../shared/status-badge';
                   <td><strong>#{{ order.id }}</strong></td>
                   <td>{{ order.buyerEmail }}</td>
                   <td>{{ order.orderDate | date: 'mediumDate' }}</td>
-                  <td>{{ order.total | currency: 'EGP' : 'symbol' : '1.0-0' }}</td>
+                  <td>EGP {{ order.total | number: '1.0-0' }}</td>
                   <td><app-status-badge [status]="order.status" /></td>
                   <td><a [routerLink]="['/admin/orders', order.id]" class="view">View</a></td>
                 </tr>

@@ -28,7 +28,7 @@ import { StatusBadge } from '../../shared/status-badge';
                 <td><strong>#{{ order.id }}</strong></td>
                 <td>{{ order.buyerEmail }}</td>
                 <td>{{ order.orderDate | date: 'mediumDate' }}</td>
-                <td>{{ paymentMethodLabel(order.paymentMethod) }}</td>
+                <td>{{ order.paymentMethod === 'Card' ? 'Card' : 'Cash on delivery' }}</td>
                 <td>EGP {{ order.total | number: '1.0-0' }}</td>
                 <td><app-status-badge [status]="order.status" /></td>
                 <td>

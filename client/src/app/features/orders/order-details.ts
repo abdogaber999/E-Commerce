@@ -8,7 +8,7 @@ import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-order-details',
-  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge, FormsModule],
+  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge],
   template: `
     <div class="container">
       @if (loading()) {

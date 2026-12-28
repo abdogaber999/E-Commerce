@@ -1,17 +1,17 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../environments/environment';
-import { DeliveryMethod } from '../../core/models';
+import { DeliveryMethod, PaymentMethod } from '../../core/models';
 import { BasketService } from '../../core/services/basket.service';
 import { OrderService } from '../../core/services/order.service';
 import { apiErrorMessage, ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-checkout',
-  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe],
+  imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
   template: `
     <div class="container">
       <div class="page-head">
@@ -45,6 +45,12 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
                   <label for="street">Street address</label>
                   <input id="street" class="input" formControlName="street" autocomplete="street-address" />
                 </div>
+                <div class="field">
+                  <label for="phoneNumber">Phone number</label>
+                  <input id="phoneNumber" class="input" formControlName="phoneNumber"
+                         placeholder="01xxxxxxxxx" autocomplete="tel" />
+                  <div class="hint">Needed for delivery updates and card payments.</div>
+                </div>
                 <div class="grid-2">
                   <div class="field">
                     <label for="city">City</label>
@@ -68,7 +74,7 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
                       <strong>{{ method.shortName }}</strong>
                       <small>{{ method.description }} &middot; {{ method.deliveryTime }}</small>
                     </span>
-                    <strong>{{ method.cost | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong>
+                    <strong>EGP {{ method.cost | number: '1.0-0' }}</strong>
                   </label>
                 }
               </section>
@@ -84,13 +90,32 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
                     <small>Pay in cash when your order arrives.</small>
                   </span>
                 </label>
-                <label class="option" [class.selected]="paymentMethod() === 'Card'">
+                <label class="option" [class.selected]="paymentMethod() === 'Paymob'">
+                  <input type="radio" name="payment" value="Paymob"
+                         [checked]="paymentMethod() === 'Paymob'"
+                         (change)="selectPayment('Paymob')" />
+                  <span class="option-main">
+                    <strong>Card (Paymob)</strong>
+                    <small>Pay by Visa or Mastercard on Paymob's secure page (test mode).</small>
+                  </span>
+                </label>
+                @if (paymentMethod() === 'Paymob') {
+                  <div class="notice">
+                    You will be redirected to Paymob to complete the payment.
+                    Test card: 4111 1111 1111 1111, expiry 01/39, CVV 123.
+                  </div>
+                }
+                <label class="option" [class.selected]="paymentMethod() === 'Card'"
+                       [class.disabled]="!stripeConfigured">
                   <input type="radio" name="payment" value="Card"
                          [checked]="paymentMethod() === 'Card'"
+                         [disabled]="!stripeConfigured"
                          (change)="selectPayment('Card')" />
                   <span class="option-main">
-                    <strong>Card</strong>
-                    <small>Pay securely with Stripe (test mode).</small>
+                    <strong>Card (Stripe)</strong>
+                    <small>{{ stripeConfigured
+                      ? 'Pay securely with Stripe (test mode).'
+                      : 'Stripe is not configured for this store yet.' }}</small>
                   </span>
                 </label>
 
@@ -102,11 +127,6 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
                       <div class="hint">Test card: 4242 4242 4242 4242, any future date and CVC.</div>
                       @if (cardError()) { <div class="field-error">{{ cardError() }}</div> }
                     </div>
-                  } @else {
-                    <div class="notice">
-                      Card payments are not configured yet. Add a Stripe test publishable key in
-                      <code>src/environments/environment.ts</code>, or choose cash on delivery to complete your order now.
-                    </div>
                   }
                 }
               </section>
@@ -117,13 +137,13 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
               @for (item of basket.basket()!.items; track item.id) {
                 <div class="row item-row">
                   <span>{{ item.productName }} <small>&times; {{ item.quantity }}</small></span>
-                  <span>{{ item.price * item.quantity | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+                  <span>EGP {{ item.price * item.quantity | number: '1.0-0' }}</span>
                 </div>
               }
               <hr />
-              <div class="row"><span>Subtotal</span><span>{{ basket.subtotal() | currency: 'EGP' : 'symbol' : '1.0-0' }}</span></div>
-              <div class="row"><span>Delivery</span><span>{{ deliveryCost() | currency: 'EGP' : 'symbol' : '1.0-0' }}</span></div>
-              <div class="row total"><span>Total</span><strong>{{ total() | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong></div>
+              <div class="row"><span>Subtotal</span><span>EGP {{ basket.subtotal() | number: '1.0-0' }}</span></div>
+              <div class="row"><span>Delivery</span><span>EGP {{ deliveryCost() | number: '1.0-0' }}</span></div>
+              <div class="row total"><span>Total</span><strong>EGP {{ total() | number: '1.0-0' }}</strong></div>
               @if (error()) { <div class="form-error">{{ error() }}</div> }
               <button type="submit" class="btn btn-accent place-order" [disabled]="form.invalid || submitting() || !selectedDeliveryId()">
                 {{ submitting() ? 'Placing order...' : 'Place order' }}
@@ -142,6 +162,7 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .option { display: flex; align-items: center; gap: .9rem; border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1.1rem; margin-bottom: .7rem; cursor: pointer; }
     .option.selected { border-color: var(--accent); background: #fdf6ec; }
+    .option.disabled { opacity: .55; cursor: not-allowed; }
     .option-main { flex: 1; display: flex; flex-direction: column; }
     .option-main small { color: var(--ink-soft); }
     .card-field { margin-top: 1rem; }
@@ -173,11 +194,12 @@ export class Checkout implements OnInit {
     street: ['', Validators.required],
     city: ['', Validators.required],
     country: ['Egypt', Validators.required],
+    phoneNumber: ['', Validators.required],
   });
 
   deliveryMethods = signal<DeliveryMethod[]>([]);
   selectedDeliveryId = signal<number | null>(null);
-  paymentMethod = signal<'Card' | 'CashOnDelivery'>('CashOnDelivery');
+  paymentMethod = signal<PaymentMethod>('CashOnDelivery');
   submitting = signal(false);
   error = signal('');
   cardError = signal('');
@@ -202,7 +224,7 @@ export class Checkout implements OnInit {
     });
   }
 
-  async selectPayment(method: 'Card' | 'CashOnDelivery'): Promise<void> {
+  async selectPayment(method: PaymentMethod): Promise<void> {
     this.paymentMethod.set(method);
     if (method !== 'Card' || !this.stripeConfigured || this.card) return;
     this.stripe = await loadStripe(environment.stripePublishableKey);
@@ -251,15 +273,29 @@ export class Checkout implements OnInit {
         }
       }
 
+      const { phoneNumber, ...shippingAddress } = this.form.getRawValue();
       const order = await this.orderService
         .createOrder({
           basketId: basket.id,
           deliveryMethodId,
-          shippingAddress: this.form.getRawValue(),
+          shippingAddress,
           paymentMethod: this.paymentMethod(),
+          phoneNumber,
         })
         .toPromise();
       this.basket.forgetBasket();
+      if (this.paymentMethod() === 'Paymob') {
+        if (!order?.paymobCheckoutUrl) {
+          this.error.set(
+            'Your order was placed but Paymob checkout could not be started. ' +
+              'Open the order from My orders to pay.',
+          );
+          this.submitting.set(false);
+          return;
+        }
+        window.location.href = order.paymobCheckoutUrl;
+        return;
+      }
       this.toast.success('Your order has been placed.');
       this.router.navigate(['/checkout/success'], { queryParams: { orderId: order!.id } });
     } catch (err) {

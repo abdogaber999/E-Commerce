@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { AccountService } from '../core/services/account.service';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -19,9 +20,15 @@ import { RouterLink } from '@angular/router';
         </div>
         <div>
           <h4>Account</h4>
-          <a routerLink="/login">Log in</a>
-          <a routerLink="/register">Create account</a>
-          <a routerLink="/admin">Admin area</a>
+          @if (account.currentUser()) {
+            <a routerLink="/orders">My orders</a>
+            @if (account.canOpenAdmin()) {
+              <a routerLink="/admin">Admin area</a>
+            }
+          } @else {
+            <a routerLink="/login">Log in</a>
+            <a routerLink="/register">Create account</a>
+          }
         </div>
         <div>
           <h4>Delivery</h4>
@@ -44,4 +51,6 @@ import { RouterLink } from '@angular/router';
     @media (max-width: 820px) { .cols { grid-template-columns: 1fr 1fr; } }
   `,
 })
-export class Footer {}
+export class Footer {
+  account = inject(AccountService);
+}

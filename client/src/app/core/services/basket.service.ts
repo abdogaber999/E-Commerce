@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Basket, BasketItem, Product } from '../models';
 
@@ -39,6 +39,18 @@ export class BasketService {
   addItem(product: Product, quantity = 1): Observable<Basket> {
     const basket = this.basket() ?? { id: this.basketId, items: [] };
     const existing = basket.items.find((i) => i.id === product.id);
+    const inBasket = existing?.quantity ?? 0;
+
+    if (product.stockQuantity <= 0) {
+      return throwError(() => new Error(`${product.name} is out of stock.`));
+    }
+    if (inBasket >= product.stockQuantity) {
+      return throwError(
+        () => new Error(`Only ${product.stockQuantity} left of ${product.name}, and they are all in your basket.`),
+      );
+    }
+    quantity = Math.min(quantity, product.stockQuantity - inBasket);
+
     if (existing) {
       existing.quantity += quantity;
     } else {
@@ -53,8 +65,13 @@ export class BasketService {
     return this.updateBasket(basket);
   }
 
-  setQuantity(item: BasketItem, quantity: number): Observable<Basket> {
+  setQuantity(item: BasketItem, quantity: number, stockQuantity?: number): Observable<Basket> {
     const basket = this.basket()!;
+    if (stockQuantity !== undefined && quantity > stockQuantity) {
+      return throwError(
+        () => new Error(`Only ${stockQuantity} left of ${item.productName}.`),
+      );
+    }
     if (quantity <= 0) {
       basket.items = basket.items.filter((i) => i.id !== item.id);
     } else {

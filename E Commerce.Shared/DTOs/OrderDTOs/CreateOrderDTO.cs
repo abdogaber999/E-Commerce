@@ -10,8 +10,10 @@ namespace E_Commerce.Shared.DTOs.OrderDTOs
         public int DeliveryMethodId { get; set; }
         [Required]
         public AddressDTO ShippingAddress { get; set; } = default!;
-        // "Card" or "CashOnDelivery"
+        // "Card" (Stripe), "Paymob" or "CashOnDelivery"
         [Required]
         public string PaymentMethod { get; set; } = default!;
+        // Required for Paymob billing data.
+        public string? PhoneNumber { get; set; }
     }
 }

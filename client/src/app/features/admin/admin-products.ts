@@ -1,13 +1,14 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../core/models';
 import { ProductService } from '../../core/services/product.service';
+import { StockBadge } from '../../shared/stock-badge';
 
 @Component({
   selector: 'app-admin-products',
-  imports: [RouterLink, FormsModule, CurrencyPipe],
+  imports: [RouterLink, FormsModule, DecimalPipe, StockBadge],
   template: `
     <div class="toolbar">
       <input class="input search-input" type="search" placeholder="Search products..."
@@ -22,7 +23,7 @@ import { ProductService } from '../../core/services/product.service';
     } @else {
       <div class="card table-wrap">
         <table class="table">
-          <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th></th></tr></thead>
+          <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
           <tbody>
             @for (product of products(); track product.id) {
               <tr>
@@ -30,7 +31,11 @@ import { ProductService } from '../../core/services/product.service';
                 <td><strong>{{ product.name }}</strong></td>
                 <td>{{ product.productBrand }}</td>
                 <td>{{ product.productType }}</td>
-                <td>{{ product.price | currency: 'EGP' : 'symbol' : '1.0-0' }}</td>
+                <td>EGP {{ product.price | number: '1.0-0' }}</td>
+                <td>
+                  <span class="stock-count" [class.low]="product.stockQuantity <= 10">{{ product.stockQuantity }}</span>
+                  <app-stock-badge [stock]="product.stockQuantity" />
+                </td>
                 <td><a [routerLink]="['/shop', product.id]" class="view">View in store</a></td>
               </tr>
             }
@@ -51,6 +56,8 @@ import { ProductService } from '../../core/services/product.service';
     .table-wrap { padding: .6rem 1.2rem; overflow-x: auto; }
     td img { width: 46px; height: 58px; object-fit: cover; border-radius: 8px; }
     .view { font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .stock-count { font-weight: 700; margin-right: .5rem; }
+    .stock-count.low { color: var(--danger); }
     .pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.6rem; }
   `,
 })

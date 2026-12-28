@@ -1,13 +1,13 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Order } from '../../core/models';
+import { Order, paymentMethodLabel } from '../../core/models';
 import { OrderService } from '../../core/services/order.service';
 import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-checkout-success',
-  imports: [RouterLink, CurrencyPipe, StatusBadge],
+  imports: [RouterLink, DecimalPipe, StatusBadge],
   template: `
     <div class="container narrow">
       <div class="card success-card">
@@ -17,9 +17,9 @@ import { StatusBadge } from '../../shared/status-badge';
           <p>Order <strong>#{{ order.id }}</strong> has been placed successfully.</p>
           <div class="rows">
             <div class="row"><span>Status</span><app-status-badge [status]="order.status" /></div>
-            <div class="row"><span>Payment</span><span>{{ order.paymentMethod === 'Card' ? 'Card' : 'Cash on delivery' }}</span></div>
+            <div class="row"><span>Payment</span><span>{{ paymentMethodLabel(order.paymentMethod) }}</span></div>
             <div class="row"><span>Delivery</span><span>{{ order.deliveryMethod }}</span></div>
-            <div class="row total"><span>Total</span><strong>{{ order.total | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong></div>
+            <div class="row total"><span>Total</span><strong>EGP {{ order.total | number: '1.0-0' }}</strong></div>
           </div>
         } @else {
           <p>Your order has been placed successfully.</p>
@@ -44,6 +44,7 @@ import { StatusBadge } from '../../shared/status-badge';
   `,
 })
 export class CheckoutSuccess implements OnInit {
+  readonly paymentMethodLabel = paymentMethodLabel;
   private route = inject(ActivatedRoute);
   private orderService = inject(OrderService);
   order = signal<Order | null>(null);

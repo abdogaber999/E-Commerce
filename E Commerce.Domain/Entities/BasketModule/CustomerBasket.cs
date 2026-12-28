@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,5 +10,8 @@ namespace E_Commerce.Domain.Entities.BasketModule
     {
         public string Id { get; set; } = default!; // GUID : Created From Client [Frontend]
         public ICollection<BasketItem> Items { get; set; } = [];
+        public int? DeliveryMethodId { get; set; }
+        public string? PaymentIntentId { get; set; }
+        public string? ClientSecret { get; set; }
     }
 }

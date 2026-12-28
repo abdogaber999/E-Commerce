@@ -1,6 +1,7 @@
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities;
 using E_Commerce.Domain.Entities.Identity;
+using E_Commerce.Domain.Entities.OrderModule;
 using E_Commerce.Domain.Entities.ProductModule;
 using E_Commerce.Persistence.Data.DbContexts;
 using Microsoft.AspNetCore.Identity;
@@ -37,6 +38,7 @@ namespace E_Commerce.Persistence.Data.DataSeed
                 await SeedRolesAndAdminAsync();
                 await SeedDemoUsersAsync();
                 await SeedCatalogAsync();
+                await SeedDeliveryMethodsAsync();
             }
             catch (Exception ex)
             {
@@ -98,6 +100,45 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
             if (!await _userManager.IsInRoleAsync(DemoUser, Role))
                 await _userManager.AddToRoleAsync(DemoUser, Role);
+        }
+
+        private async Task SeedDeliveryMethodsAsync()
+        {
+            var DeliveryMethods = new List<DeliveryMethod>
+            {
+                new DeliveryMethod
+                {
+                    ShortName = "Standard",
+                    Description = "Standard delivery within Cairo and Giza",
+                    DeliveryTime = "2-4 Days",
+                    Cost = 50
+                },
+                new DeliveryMethod
+                {
+                    ShortName = "Express",
+                    Description = "Express delivery within Cairo and Giza",
+                    DeliveryTime = "1 Day",
+                    Cost = 100
+                },
+                new DeliveryMethod
+                {
+                    ShortName = "Other Governorates",
+                    Description = "Delivery outside Cairo and Giza",
+                    DeliveryTime = "3-5 Days",
+                    Cost = 80
+                }
+            };
+
+            var ExistingNames = await _dbContext.DeliveryMethods
+                .Select(method => method.ShortName).ToListAsync();
+
+            foreach (var Method in DeliveryMethods)
+            {
+                if (!ExistingNames.Contains(Method.ShortName, StringComparer.OrdinalIgnoreCase))
+                    await _dbContext.DeliveryMethods.AddAsync(Method);
+            }
+
+            await _dbContext.SaveChangesAsync();
         }
 
         private async Task SeedCatalogAsync()

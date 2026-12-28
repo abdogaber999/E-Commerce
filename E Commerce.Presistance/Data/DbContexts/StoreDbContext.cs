@@ -1,4 +1,5 @@
-﻿using E_Commerce.Domain.Entities.ProductModule;
+using E_Commerce.Domain.Entities.OrderModule;
+using E_Commerce.Domain.Entities.ProductModule;
 using E_Commerce.Persistence.Data.Configurations;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -24,6 +25,9 @@ namespace E_Commerce.Persistence.Data.DbContexts
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductBrand> ProductBrands { get; set; }
         public DbSet<ProductType> ProductTypes { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<DeliveryMethod> DeliveryMethods { get; set; }
 
     }
 }

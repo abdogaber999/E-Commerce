@@ -10,6 +10,9 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 - Seeded demo accounts so visitors can log in and try the app right away
 - Customer, Admin, and view-only DemoAdmin roles
 - Customer basket stored in Redis
+- Orders with delivery methods, shipping address, and order history
+- Card payments through Stripe (test mode) with webhook confirmation, plus cash on delivery
+- Admin order management with a view-only DemoAdmin role
 - Redis response caching for product listing
 - Repository and Unit of Work patterns
 - AutoMapper DTO mapping
@@ -41,6 +44,7 @@ The solution follows a layered architecture:
 - AutoMapper
 - Swagger/OpenAPI
 - ASP.NET Core Identity with JWT bearer authentication
+- Stripe.net for card payments
 
 ## API Overview
 
@@ -56,6 +60,14 @@ The solution follows a layered architecture:
 | `POST` | `/api/Account/Register` | Register a new customer account |
 | `POST` | `/api/Account/Login` | Login and get a JWT |
 | `GET` | `/api/Account` | Get the current user (requires a JWT) |
+| `GET` | `/api/Orders/DeliveryMethods` | List delivery methods |
+| `POST` | `/api/Orders` | Create an order from a basket (requires a JWT) |
+| `GET` | `/api/Orders` | List the current user's orders (requires a JWT) |
+| `GET` | `/api/Orders/{id}` | Get one of the current user's orders (requires a JWT) |
+| `POST` | `/api/Payments/{basketId}` | Create or update a Stripe PaymentIntent for a basket (requires a JWT) |
+| `POST` | `/api/Payments/webhook` | Stripe webhook for payment confirmation |
+| `GET` | `/api/Admin/Orders` | List all orders (Admin or DemoAdmin) |
+| `PATCH` | `/api/Admin/Orders/{id}/Status` | Update an order status (Admin only) |
 
 ## Getting Started
 
@@ -92,6 +104,30 @@ The demo admin account has the view-only `DemoAdmin` role: it can open the admin
 
 These are demo accounts for trying the app only. Change or remove them before any real deployment, and do not commit real credentials or production secrets.
 
+### Payments
+
+Checkout supports cash on delivery and card payments through Stripe in test mode. Order totals are always calculated on the server from database prices and the selected delivery method. For card orders, the API creates a Stripe PaymentIntent and returns its client secret; the order is marked as paid only after Stripe confirms the payment through the webhook.
+
+To try card payments, create a free Stripe account, switch the dashboard to test mode, and set the test keys through user secrets or environment variables (never commit real keys):
+
+```json
+{
+  "StripeSettings": {
+    "PublishableKey": "pk_test_...",
+    "SecretKey": "sk_test_...",
+    "WebhookSecret": "whsec_..."
+  }
+}
+```
+
+For local webhook testing, forward events with the Stripe CLI and use the webhook secret it prints:
+
+```bash
+stripe listen --forward-to https://localhost:7234/api/Payments/webhook
+```
+
+Use the test card `4242 4242 4242 4242` with any future expiry date and any CVC to complete a test purchase. Without Stripe keys configured, card payment endpoints return a clear error and cash on delivery orders still work.
+
 ### Run
 
 ```bash
@@ -104,8 +140,8 @@ In development, open the Swagger UI at `/swagger` on the running API host. The a
 ## Roadmap
 
 - [x] Authentication and authorization with ASP.NET Core Identity and JWT
-- [ ] Orders, delivery methods, and checkout flow
-- [ ] Stripe payments in test mode with webhooks, plus cash on delivery
+- [x] Orders, delivery methods, and checkout flow
+- [x] Stripe payments in test mode with webhooks, plus cash on delivery
 - [ ] Angular storefront and admin area
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests

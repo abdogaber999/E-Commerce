@@ -213,8 +213,16 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
         private async Task<List<T>> ReadSeedDataAsync<T>(string fileName)
         {
-            var FilePath = @"..\E Commerce.Presistance\Data\DataSeed\JsonFiles\" + fileName;
-            if (!File.Exists(FilePath)) throw new FileNotFoundException($"File {fileName} Is Not Exists");
+            // Published builds carry the seed files next to the app; when
+            // running from Visual Studio they are read from the project.
+            var Candidates = new[]
+            {
+                Path.Combine(AppContext.BaseDirectory, "DataSeed", "JsonFiles", fileName),
+                Path.Combine(Directory.GetCurrentDirectory(), "DataSeed", "JsonFiles", fileName),
+                Path.Combine("..", "E Commerce.Presistance", "Data", "DataSeed", "JsonFiles", fileName)
+            };
+            var FilePath = Candidates.FirstOrDefault(File.Exists);
+            if (FilePath is null) throw new FileNotFoundException($"File {fileName} Is Not Exists");
 
             using var dataStream = File.OpenRead(FilePath);
 

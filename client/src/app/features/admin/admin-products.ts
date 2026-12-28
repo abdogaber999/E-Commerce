@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,7 +8,7 @@ import { StockBadge } from '../../shared/stock-badge';
 
 @Component({
   selector: 'app-admin-products',
-  imports: [RouterLink, FormsModule, CurrencyPipe, StockBadge],
+  imports: [RouterLink, FormsModule, DecimalPipe, StockBadge],
   template: `
     <div class="toolbar">
       <input class="input search-input" type="search" placeholder="Search products..."
@@ -31,7 +31,7 @@ import { StockBadge } from '../../shared/stock-badge';
                 <td><strong>{{ product.name }}</strong></td>
                 <td>{{ product.productBrand }}</td>
                 <td>{{ product.productType }}</td>
-                <td>{{ product.price | currency: 'EGP' : 'symbol' : '1.0-0' }}</td>
+                <td>EGP {{ product.price | number: '1.0-0' }}</td>
                 <td>
                   <span class="stock-count" [class.low]="product.stockQuantity <= 10">{{ product.stockQuantity }}</span>
                   <app-stock-badge [stock]="product.stockQuantity" />

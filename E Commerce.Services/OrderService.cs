@@ -14,14 +14,16 @@ namespace E_Commerce.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IBasketRepository _basketRepository;
         private readonly IPaymentService _paymentService;
+        private readonly IPaymobService _paymobService;
         private readonly IMapper _mapper;
 
         public OrderService(IUnitOfWork unitOfWork, IBasketRepository basketRepository,
-            IPaymentService paymentService, IMapper mapper)
+            IPaymentService paymentService, IPaymobService paymobService, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _basketRepository = basketRepository;
             _paymentService = paymentService;
+            _paymobService = paymobService;
             _mapper = mapper;
         }
 
@@ -29,7 +31,17 @@ namespace E_Commerce.Services
         {
             if (!Enum.TryParse<PaymentMethod>(createOrderDTO.PaymentMethod, true, out var PaymentMethod))
                 return Error.Validation("Order.InvalidPaymentMethod",
-                    "PaymentMethod must be Card or CashOnDelivery");
+                    "PaymentMethod must be Card, Paymob or CashOnDelivery");
+
+            if (PaymentMethod == PaymentMethod.Paymob)
+            {
+                if (!_paymobService.IsConfigured)
+                    return Error.Failure("Payment.NotConfigured",
+                        "Paymob payments are not configured. Choose cash on delivery to complete your order.");
+                if (string.IsNullOrWhiteSpace(createOrderDTO.PhoneNumber))
+                    return Error.Validation("Order.PhoneNumberRequired",
+                        "PhoneNumber is required for Paymob payments");
+            }
 
             var Basket = await _basketRepository.GetBasketAsync(createOrderDTO.BasketId);
             if (Basket is null || Basket.Items.Count == 0)
@@ -98,7 +110,7 @@ namespace E_Commerce.Services
             }
 
             Order? Order = null;
-            if (!string.IsNullOrEmpty(Basket!.PaymentIntentId))
+            if (PaymentMethod == PaymentMethod.Card && !string.IsNullOrEmpty(Basket!.PaymentIntentId))
             {
                 var Spec = new OrderByPaymentIntentSpecification(Basket.PaymentIntentId);
                 Order = await _unitOfWork.GetRepository<Order, int>().GetByIdAsync(Spec);
@@ -119,7 +131,8 @@ namespace E_Commerce.Services
                     Items = OrderItems,
                     Subtotal = Subtotal,
                     PaymentMethod = PaymentMethod,
-                    PaymentIntentId = Basket.PaymentIntentId
+                    PaymentIntentId = PaymentMethod == PaymentMethod.Card
+                        ? Basket.PaymentIntentId : null
                 };
                 await _unitOfWork.GetRepository<Order, int>().AddAsync(Order);
             }
@@ -160,6 +173,64 @@ namespace E_Commerce.Services
 
             var OrderDTO = _mapper.Map<OrderDTO>(Order);
             OrderDTO.ClientSecret = ClientSecret;
+
+            if (PaymentMethod == PaymentMethod.Paymob)
+            {
+                // The order is saved first so its id can be sent to Paymob
+                // as the special reference. If creating the intention fails,
+                // the pending order stays and payment can be retried from
+                // the order details page.
+                var CheckoutResult = await _paymobService.CreateCheckoutUrlAsync(
+                    Order.Id, Order.GetTotal(), buyerEmail,
+                    createOrderDTO.ShippingAddress, createOrderDTO.PhoneNumber!);
+                if (CheckoutResult.IsFailure)
+                    return Result<OrderDTO>.Fail(CheckoutResult.Errors.ToList());
+
+                OrderDTO.PaymobCheckoutUrl = CheckoutResult.Value;
+            }
+
+            return OrderDTO;
+        }
+
+        public async Task<Result<OrderDTO>> CreatePaymobCheckoutAsync(int orderId,
+            string buyerEmail, string phoneNumber)
+        {
+            var Spec = new OrderSpecifications(orderId);
+            var Order = await _unitOfWork.GetRepository<Order, int>().GetByIdAsync(Spec);
+            if (Order is null || Order.BuyerEmail != buyerEmail)
+                return Error.NotFound("Order.NotFound", $"Order With Id {orderId} Is NotFound");
+
+            if (Order.PaymentMethod != PaymentMethod.Paymob
+                || Order.Status is not (OrderStatus.Pending or OrderStatus.PaymentFailed))
+                return Error.Validation("Order.NotPayable",
+                    "This order is not waiting for a Paymob payment");
+
+            if (string.IsNullOrWhiteSpace(phoneNumber))
+                return Error.Validation("Order.PhoneNumberRequired",
+                    "PhoneNumber is required for Paymob payments");
+
+            var CheckoutResult = await _paymobService.CreateCheckoutUrlAsync(
+                Order.Id, Order.GetTotal(), buyerEmail,
+                _mapper.Map<AddressDTO>(Order.ShippingAddress), phoneNumber);
+            if (CheckoutResult.IsFailure)
+                return Result<OrderDTO>.Fail(CheckoutResult.Errors.ToList());
+
+            if (Order.Status == OrderStatus.PaymentFailed)
+            {
+                // Stock was released when the payment failed, so reserve
+                // it again for the retry; if it no longer fits, the order
+                // stays PaymentFailed and no checkout is handed out.
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, Order.Items);
+                if (StockError is not null)
+                    return StockError;
+
+                Order.Status = OrderStatus.Pending;
+                _unitOfWork.GetRepository<Order, int>().Update(Order);
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            var OrderDTO = _mapper.Map<OrderDTO>(Order);
+            OrderDTO.PaymobCheckoutUrl = CheckoutResult.Value;
             return OrderDTO;
         }
 

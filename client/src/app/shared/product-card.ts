@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../core/models';
@@ -8,7 +8,7 @@ import { StockBadge } from './stock-badge';
 
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, CurrencyPipe, StockBadge],
+  imports: [RouterLink, DecimalPipe, StockBadge],
   template: `
     <article class="product-card card">
       <a [routerLink]="['/shop', product().id]" class="thumb">
@@ -20,7 +20,7 @@ import { StockBadge } from './stock-badge';
         <a [routerLink]="['/shop', product().id]" class="name">{{ product().name }}</a>
         <app-stock-badge [stock]="product().stockQuantity" />
         <div class="row">
-          <span class="price">{{ product().price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+          <span class="price">EGP {{ product().price | number: '1.0-0' }}</span>
           <button type="button" class="btn btn-sm" [disabled]="product().stockQuantity <= 0"
                   (click)="addToBasket()">
             {{ product().stockQuantity <= 0 ? 'Out of stock' : 'Add to basket' }}

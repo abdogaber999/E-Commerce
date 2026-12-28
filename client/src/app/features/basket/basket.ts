@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BasketItem } from '../../core/models';
@@ -9,7 +9,7 @@ import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-basket',
-  imports: [RouterLink, CurrencyPipe, StockBadge],
+  imports: [RouterLink, DecimalPipe, StockBadge],
   template: `
     <div class="container">
       <div class="page-head">
@@ -31,7 +31,7 @@ import { ToastService } from '../../core/services/toast.service';
                 <a [routerLink]="['/shop', item.id]"><img [src]="item.pictureUrl" [alt]="item.productName" /></a>
                 <div class="item-info">
                   <a [routerLink]="['/shop', item.id]" class="item-name">{{ item.productName }}</a>
-                  <span class="item-price">{{ item.price | currency: 'EGP' : 'symbol' : '1.0-0' }} each</span>
+                  <span class="item-price">EGP {{ item.price | number: '1.0-0' }} each</span>
                   @if (stockOf(item.id) !== undefined) {
                     <app-stock-badge [stock]="stockOf(item.id)!" />
                   }
@@ -43,14 +43,14 @@ import { ToastService } from '../../core/services/toast.service';
                   <button type="button" (click)="changeQty(item, 1)" aria-label="Increase quantity"
                           [disabled]="stockOf(item.id) !== undefined && item.quantity >= stockOf(item.id)!">+</button>
                 </div>
-                <div class="line-total">{{ item.price * item.quantity | currency: 'EGP' : 'symbol' : '1.0-0' }}</div>
+                <div class="line-total">EGP {{ item.price * item.quantity | number: '1.0-0' }}</div>
               </div>
             }
           </div>
 
           <aside class="summary card">
             <h2>Order summary</h2>
-            <div class="row"><span>Subtotal</span><strong>{{ basket.subtotal() | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong></div>
+            <div class="row"><span>Subtotal</span><strong>EGP {{ basket.subtotal() | number: '1.0-0' }}</strong></div>
             <div class="row muted"><span>Delivery</span><span>Calculated at checkout</span></div>
             <a routerLink="/checkout" class="btn btn-accent checkout-btn">Proceed to checkout</a>
             <a routerLink="/shop" class="continue">Continue shopping</a>

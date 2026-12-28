@@ -31,6 +31,15 @@ namespace E_Commerce.Presentation.Controllers
             return Ok(Products);
         }
 
+        // GET : BaseUrl/api/Products/offers
+        [HttpGet("offers")]
+        [RedisCache]
+        public async Task<ActionResult<IEnumerable<ProductDTO>>> GetOffers([FromQuery] int count = 8)
+        {
+            var Offers = await _productService.GetOffersAsync(count);
+            return Ok(Offers);
+        }
+
         // GetProduct
         [HttpGet("{id}")]
         // GET : BaseUrl/api/Products/1

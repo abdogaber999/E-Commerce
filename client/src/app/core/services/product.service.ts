@@ -27,6 +27,12 @@ export class ProductService {
       .pipe(map((res) => ('value' in res && res.value ? res.value : (res as Product))));
   }
 
+  getOffers(count = 8): Observable<Product[]> {
+    return this.http.get<Product[]>(this.baseUrl + 'Products/offers', {
+      params: new HttpParams().set('count', count),
+    });
+  }
+
   getBrands(): Observable<Brand[]> {
     return this.http.get<Brand[]>(this.baseUrl + 'Products/brands');
   }

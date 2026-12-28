@@ -25,6 +25,10 @@ export class OrderService {
     return this.http.get<Order>(this.baseUrl + 'Orders/' + id);
   }
 
+  createPaymobCheckout(orderId: number, phoneNumber: string): Observable<Order> {
+    return this.http.post<Order>(this.baseUrl + 'Payments/paymob/' + orderId, { phoneNumber });
+  }
+
   createPaymentIntent(basketId: string, deliveryMethodId: number): Observable<Basket> {
     return this.http.post<Basket>(this.baseUrl + 'Payments/' + basketId, null, {
       params: { deliveryMethodId },

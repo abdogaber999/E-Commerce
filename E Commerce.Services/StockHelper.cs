@@ -5,57 +5,43 @@ using E_Commerce.Shared.CommonResult;
 
 namespace E_Commerce.Services
 {
-    // Stock is reserved per variant when an order is created and held while
-    // the order is Pending, PaymentReceived, Shipped or Delivered. It is
-    // released when the order is Cancelled or its payment fails, and
-    // reserved again if a failed payment is retried. The product total
-    // shown on cards is always the sum of its variants.
+    // Stock is reserved when an order is created and held while the order is
+    // Pending, PaymentReceived, Shipped or Delivered. It is released when the
+    // order is Cancelled or its payment fails, and reserved again if a
+    // failed payment is retried.
     internal static class StockHelper
     {
         public static bool HoldsStock(OrderStatus status)
             => status is OrderStatus.Pending or OrderStatus.PaymentReceived
                 or OrderStatus.Shipped or OrderStatus.Delivered;
 
-        public static string DescribeVariant(string productName, string? size, string? color)
-        {
-            var Options = new[] { size, color }.Where(option => !string.IsNullOrWhiteSpace(option));
-            var Suffix = string.Join(", ", Options);
-            return string.IsNullOrEmpty(Suffix) ? productName : $"{productName} ({Suffix})";
-        }
-
         // Checks every item first, then decrements, so a failed check never
-        // leaves some variants decremented and others not. Items for the
-        // same variant are combined before checking.
+        // leaves some products decremented and others not.
         public static async Task<Error?> ReserveAsync(IUnitOfWork unitOfWork,
             IEnumerable<OrderItem> items, bool allowOversell = false)
         {
-            var Variants = new List<(ProductVariant Variant, int Quantity)>();
-            foreach (var Group in items.GroupBy(item => item.VariantId))
+            var Products = new List<(Product Product, int Quantity)>();
+            foreach (var Item in items)
             {
-                if (Group.Key is null)
-                    continue;
+                var Product = await unitOfWork.GetRepository<Product, int>()
+                    .GetByIdAsync(Item.ProductId);
+                if (Product is null)
+                    return Error.NotFound("Product.NotFound",
+                        $"Product With Id {Item.ProductId} Is NotFound");
 
-                var Variant = await unitOfWork.GetRepository<ProductVariant, int>()
-                    .GetByIdAsync(Group.Key.Value);
-                var First = Group.First();
-                if (Variant is null)
-                    return Error.NotFound("ProductVariant.NotFound",
-                        $"The selected option of {First.ProductName} is no longer available");
-
-                var Quantity = Group.Sum(item => item.Quantity);
-                if (!allowOversell && Quantity > Variant.StockQuantity)
+                if (!allowOversell && Item.Quantity > Product.StockQuantity)
                     return Error.Validation("Product.OutOfStock",
-                        Variant.StockQuantity <= 0
-                            ? $"{DescribeVariant(First.ProductName, First.Size, First.Color)} is sold out"
-                            : $"Only {Variant.StockQuantity} left of {DescribeVariant(First.ProductName, First.Size, First.Color)}");
+                        Product.StockQuantity <= 0
+                            ? $"{Product.Name} is out of stock"
+                            : $"Only {Product.StockQuantity} left of {Product.Name}");
 
-                Variants.Add((Variant, Quantity));
+                Products.Add((Product, Item.Quantity));
             }
 
-            foreach (var (Variant, Quantity) in Variants)
+            foreach (var (Product, Quantity) in Products)
             {
-                Variant.StockQuantity -= Quantity;
-                unitOfWork.GetRepository<ProductVariant, int>().Update(Variant);
+                Product.StockQuantity -= Quantity;
+                unitOfWork.GetRepository<Product, int>().Update(Product);
             }
 
             return null;
@@ -64,18 +50,15 @@ namespace E_Commerce.Services
         public static async Task ReleaseAsync(IUnitOfWork unitOfWork,
             IEnumerable<OrderItem> items)
         {
-            foreach (var Group in items.GroupBy(item => item.VariantId))
+            foreach (var Item in items)
             {
-                if (Group.Key is null)
+                var Product = await unitOfWork.GetRepository<Product, int>()
+                    .GetByIdAsync(Item.ProductId);
+                if (Product is null)
                     continue;
 
-                var Variant = await unitOfWork.GetRepository<ProductVariant, int>()
-                    .GetByIdAsync(Group.Key.Value);
-                if (Variant is null)
-                    continue;
-
-                Variant.StockQuantity += Group.Sum(item => item.Quantity);
-                unitOfWork.GetRepository<ProductVariant, int>().Update(Variant);
+                Product.StockQuantity += Item.Quantity;
+                unitOfWork.GetRepository<Product, int>().Update(Product);
             }
         }
     }

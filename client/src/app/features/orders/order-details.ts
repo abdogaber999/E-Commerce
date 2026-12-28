@@ -1,13 +1,14 @@
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Order } from '../../core/models';
+import { Order, paymentMethodLabel } from '../../core/models';
 import { OrderService } from '../../core/services/order.service';
 import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-order-details',
-  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge],
+  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge, FormsModule],
   template: `
     <div class="container">
       @if (loading()) {
@@ -29,14 +30,11 @@ import { StatusBadge } from '../../shared/status-badge';
 
         <div class="layout">
           <div class="card items">
-            @for (item of order()!.items; track $index) {
+            @for (item of order()!.items; track item.productId) {
               <div class="item">
                 <img [src]="item.pictureUrl" [alt]="item.productName" />
                 <div class="item-info">
                   <span class="item-name">{{ item.productName }}</span>
-                  @if (item.size || item.color) {
-                    <span class="variant">{{ item.size }}@if (item.size && item.color) { &middot; }{{ item.color }}</span>
-                  }
                   <span class="item-meta">EGP {{ item.price | number: '1.0-0' }} &times; {{ item.quantity }}</span>
                 </div>
                 <strong>EGP {{ item.price * item.quantity | number: '1.0-0' }}</strong>
@@ -51,7 +49,20 @@ import { StatusBadge } from '../../shared/status-badge';
             <div class="row total"><span>Total</span><strong>EGP {{ order()!.total | number: '1.0-0' }}</strong></div>
             <hr />
             <h3>Payment</h3>
-            <p>{{ order()!.paymentMethod === 'Card' ? 'Card (Stripe)' : 'Cash on delivery' }}</p>
+            <p>{{ paymentMethodLabel(order()!.paymentMethod) }}</p>
+            @if (!isAdmin() && order()!.paymentMethod === 'Paymob'
+              && (order()!.status === 'Pending' || order()!.status === 'PaymentFailed')) {
+              <div class="pay-again">
+                <label for="payPhone">Phone number</label>
+                <input id="payPhone" class="input" [(ngModel)]="phoneNumber"
+                       placeholder="01xxxxxxxxx" autocomplete="tel" />
+                <button type="button" class="btn btn-accent" (click)="payWithPaymob()"
+                        [disabled]="paying() || !phoneNumber.trim()">
+                  {{ paying() ? 'Redirecting...' : 'Pay now with Paymob' }}
+                </button>
+                @if (payError()) { <p class="pay-error">{{ payError() }}</p> }
+              </div>
+            }
             <h3>Shipping address</h3>
             <p>
               {{ order()!.shippingAddress.firstName }} {{ order()!.shippingAddress.lastName }}<br />
@@ -74,7 +85,6 @@ import { StatusBadge } from '../../shared/status-badge';
     .item:last-child { border-bottom: none; }
     .item img { width: 72px; height: 90px; object-fit: cover; border-radius: 10px; }
     .item-info { display: flex; flex-direction: column; gap: .2rem; }
-    .variant { display: block; color: var(--ink-soft); font-size: .88rem; }
     .item-name { font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; }
     .item-meta { color: var(--ink-soft); font-size: .9rem; }
     .summary { padding: 1.5rem; }
@@ -84,19 +94,28 @@ import { StatusBadge } from '../../shared/status-badge';
     .row { display: flex; justify-content: space-between; padding: .4rem 0; }
     .row.total { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .8rem; font-size: 1.08rem; }
     .summary hr { border: none; border-top: 1px solid var(--line); margin: 1rem 0 0; }
+    .pay-again { display: flex; flex-direction: column; gap: .6rem; margin-top: .8rem; }
+    .pay-again label { font-weight: 600; font-size: .9rem; }
+    .pay-error { color: var(--danger) !important; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
   `,
 })
 export class OrderDetails implements OnInit {
+  readonly paymentMethodLabel = paymentMethodLabel;
   private route = inject(ActivatedRoute);
   private orderService = inject(OrderService);
   order = signal<Order | null>(null);
   loading = signal(true);
   backLink = signal('/orders');
   backLabel = signal('Back to my orders');
+  isAdmin = signal(false);
+  phoneNumber = '';
+  paying = signal(false);
+  payError = signal('');
 
   ngOnInit(): void {
     if (this.route.snapshot.data['admin']) {
+      this.isAdmin.set(true);
       this.backLink.set('/admin/orders');
       this.backLabel.set('Back to admin orders');
     }
@@ -107,6 +126,27 @@ export class OrderDetails implements OnInit {
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
+    });
+  }
+
+  payWithPaymob(): void {
+    const order = this.order();
+    if (!order || !this.phoneNumber.trim()) return;
+    this.paying.set(true);
+    this.payError.set('');
+    this.orderService.createPaymobCheckout(order.id, this.phoneNumber.trim()).subscribe({
+      next: (updated) => {
+        if (updated.paymobCheckoutUrl) {
+          window.location.href = updated.paymobCheckoutUrl;
+        } else {
+          this.paying.set(false);
+          this.payError.set('Paymob checkout could not be started. Please try again.');
+        }
+      },
+      error: () => {
+        this.paying.set(false);
+        this.payError.set('Paymob checkout could not be started. Please try again.');
+      },
     });
   }
 }

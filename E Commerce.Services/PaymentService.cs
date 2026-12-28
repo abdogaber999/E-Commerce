@@ -144,12 +144,14 @@ namespace E_Commerce.Services
                 if (Order.Status == OrderStatus.PaymentFailed)
                 {
                     // Stock was released when the payment failed; the order
-                    // is paid now, so reserve again even if it oversells.
+                    // is paid now, so reserve it again even if it oversells.
                     await StockHelper.ReserveAsync(_unitOfWork, Order.Items, allowOversell: true);
                     Order.Status = OrderStatus.PaymentReceived;
                 }
                 else if (Order.Status == OrderStatus.Pending)
+                {
                     Order.Status = OrderStatus.PaymentReceived;
+                }
             }
             else if (StripeEvent.Type == "payment_intent.payment_failed")
             {

@@ -62,13 +62,28 @@ namespace E_Commerce.Services
                 if (Product is null)
                     return Error.NotFound("Product.NotFound", $"Product With Id {Item.Id} Is NotFound");
 
+                // The chosen size/color must belong to this product; the
+                // snapshot keeps what the customer picked on the order.
+                ProductVariant? Variant = null;
+                if (Item.VariantId.HasValue)
+                {
+                    Variant = await _unitOfWork.GetRepository<ProductVariant, int>()
+                        .GetByIdAsync(Item.VariantId.Value);
+                    if (Variant is null || Variant.ProductId != Product.Id)
+                        return Error.Validation("ProductVariant.Invalid",
+                            $"The selected option of {Product.Name} is not available");
+                }
+
                 OrderItems.Add(new OrderItem
                 {
                     ProductId = Product.Id,
                     ProductName = Product.Name,
                     PictureUrl = Product.PictureUrl,
                     Price = Product.Price,
-                    Quantity = Item.Quantity
+                    Quantity = Item.Quantity,
+                    VariantId = Variant?.Id,
+                    Size = Variant?.Size,
+                    Color = Variant?.Color
                 });
             }
 
@@ -87,14 +102,18 @@ namespace E_Commerce.Services
 
             if (ExistingOrder is null || !StockHelper.HoldsStock(ExistingOrder.Status))
             {
-                foreach (var Item in Basket.Items)
+                foreach (var Group in OrderItems.Where(item => item.VariantId.HasValue)
+                             .GroupBy(item => item.VariantId!.Value))
                 {
-                    var Product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(Item.Id);
-                    if (Product is not null && Item.Quantity > Product.StockQuantity)
+                    var Variant = await _unitOfWork.GetRepository<ProductVariant, int>()
+                        .GetByIdAsync(Group.Key);
+                    var First = Group.First();
+                    var Quantity = Group.Sum(item => item.Quantity);
+                    if (Variant is not null && Quantity > Variant.StockQuantity)
                         return Error.Validation("Product.OutOfStock",
-                            Product.StockQuantity <= 0
-                                ? $"{Product.Name} is out of stock"
-                                : $"Only {Product.StockQuantity} left of {Product.Name}");
+                            Variant.StockQuantity <= 0
+                                ? $"{StockHelper.DescribeVariant(First.ProductName, First.Size, First.Color)} is sold out"
+                                : $"Only {Variant.StockQuantity} left of {StockHelper.DescribeVariant(First.ProductName, First.Size, First.Color)}");
                 }
             }
 

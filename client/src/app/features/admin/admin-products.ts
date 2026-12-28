@@ -23,7 +23,7 @@ import { StockBadge } from '../../shared/stock-badge';
     } @else {
       <div class="card table-wrap">
         <table class="table">
-          <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+          <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Options</th><th></th></tr></thead>
           <tbody>
             @for (product of products(); track product.id) {
               <tr>
@@ -36,6 +36,7 @@ import { StockBadge } from '../../shared/stock-badge';
                   <span class="stock-count" [class.low]="product.stockQuantity <= 10">{{ product.stockQuantity }}</span>
                   <app-stock-badge [stock]="product.stockQuantity" />
                 </td>
+                <td>{{ product.variants?.length ?? 0 }}</td>
                 <td><a [routerLink]="['/shop', product.id]" class="view">View in store</a></td>
               </tr>
             }

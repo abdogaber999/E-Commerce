@@ -38,6 +38,7 @@ namespace E_Commerce.Persistence.Data.DataSeed
                 await SeedRolesAndAdminAsync();
                 await SeedDemoUsersAsync();
                 await SeedCatalogAsync();
+                await SeedVariantsAsync();
                 await SeedDeliveryMethodsAsync();
             }
             catch (Exception ex)
@@ -162,13 +163,6 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
                 if (Existing is not null)
                 {
-                    // Products that existed before inventory was added carry
-                    // the -1 default; fill their stock once from the seed.
-                    // A real stock value (including 0, sold out) is never
-                    // overwritten, so restarts do not undo order decrements.
-                    if (Existing.StockQuantity < 0)
-                        Existing.StockQuantity = Product.StockQuantity;
-
                     // Pick up seeded offers on databases created before OldPrice
                     // existed, without overwriting a price set later.
                     if (Existing.OldPrice is null && Product.OldPrice.HasValue)
@@ -182,6 +176,187 @@ namespace E_Commerce.Persistence.Data.DataSeed
             }
 
             await _dbContext.SaveChangesAsync();
+        }
+
+        // Every product gets purchasable options with their own stock:
+        // clothing has sizes and colors, footwear has shoe sizes and
+        // colors, accessories have colors only (or a single variant).
+        // Stock lives on the variants; the StockQuantity in products.json
+        // is the product's total seed stock and is split across its
+        // variants, so the product total (and the low-stock badge, which
+        // reads that total) matches the catalog seed while individual
+        // sizes/colors can still be sold out or low. Generation is
+        // deterministic from the product name, so fresh and existing
+        // databases end up with the same options. Products that already
+        // have variants are left alone, so restarts never reset stock.
+        private async Task SeedVariantsAsync()
+        {
+            var SeedStock = await ReadSeedDataAsync<ProductSeedStock>("products.json");
+            var Totals = SeedStock
+                .GroupBy(seed => seed.Name, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First().StockQuantity,
+                    StringComparer.OrdinalIgnoreCase);
+
+            var Products = await _dbContext.Products
+                .Include(product => product.ProductType)
+                .Include(product => product.Variants)
+                .ToListAsync();
+
+            foreach (var Product in Products.Where(product => product.Variants.Count == 0))
+            {
+                var Total = Totals.TryGetValue(Product.Name, out var SeedTotal)
+                    ? SeedTotal
+                    : 24;
+                foreach (var Variant in BuildVariants(Product, Total))
+                    await _dbContext.ProductVariants.AddAsync(Variant);
+            }
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        // Just the fields of products.json that variant seeding needs:
+        // the product itself no longer carries a stock column.
+        private sealed class ProductSeedStock
+        {
+            public string Name { get; set; } = default!;
+            public int StockQuantity { get; set; }
+        }
+
+        private static IEnumerable<ProductVariant> BuildVariants(Product product, int totalStock)
+        {
+            var TypeName = product.ProductType?.Name ?? string.Empty;
+            var Name = product.Name;
+            var Colors = PickColors(Name);
+            var Options = new List<(string? Size, string? Color)>();
+
+            if (IsFootwear(Name))
+            {
+                foreach (var Color in Colors.Take(2))
+                    foreach (var Size in new[] { "40", "41", "42", "43", "44", "45" })
+                        Options.Add((Size, Color));
+            }
+            else if (TypeName == "Accessories & Footwear")
+            {
+                if (Name.Contains("Watch") || Name.Contains("Sunglasses"))
+                {
+                    Options.Add((null, null));
+                }
+                else
+                {
+                    foreach (var Color in Colors)
+                        Options.Add((null, Color));
+                }
+            }
+            else
+            {
+                foreach (var Color in Colors)
+                    foreach (var Size in new[] { "S", "M", "L", "XL" })
+                        Options.Add((Size, Color));
+            }
+
+            var Stocks = SplitStock(totalStock, Options.Count, StableSeed(Name));
+            for (var i = 0; i < Options.Count; i++)
+                yield return Variant(product, Options[i].Size, Options[i].Color, Stocks[i]);
+        }
+
+        // Splits a product's total seed stock across its variants with
+        // deterministic weights. Some weights are zero, so a few
+        // size/color combinations start out sold out and others low,
+        // while the variant stocks always add up to the product total.
+        private static int[] SplitStock(int totalStock, int variantCount, int seed)
+        {
+            if (variantCount <= 1)
+                return new[] { Math.Max(totalStock, 0) };
+
+            var Weights = new int[variantCount];
+            for (var i = 0; i < variantCount; i++)
+            {
+                var Value = (seed + i * 37) % 11;
+                Weights[i] = Value switch
+                {
+                    0 => 0,
+                    1 => 2,
+                    2 => 3,
+                    _ => 4 + Value % 3
+                };
+            }
+
+            var WeightSum = Weights.Sum();
+            var Stocks = new int[variantCount];
+            var Remainders = new double[variantCount];
+            for (var i = 0; i < variantCount; i++)
+            {
+                var Share = (double)Math.Max(totalStock, 0) * Weights[i] / WeightSum;
+                Stocks[i] = (int)Math.Floor(Share);
+                Remainders[i] = Share - Stocks[i];
+            }
+
+            // Hand out what is left, one each to the largest remainders,
+            // never to a sold-out (zero-weight) variant.
+            var Left = Math.Max(totalStock, 0) - Stocks.Sum();
+            foreach (var i in Enumerable.Range(0, variantCount)
+                         .OrderByDescending(index => Remainders[index])
+                         .ThenBy(index => index))
+            {
+                if (Left == 0)
+                    break;
+                if (Weights[i] == 0)
+                    continue;
+                Stocks[i]++;
+                Left--;
+            }
+
+            return Stocks;
+        }
+
+        private static ProductVariant Variant(Product product, string? size, string? color, int stock)
+            => new ProductVariant
+            {
+                ProductId = product.Id,
+                Size = size,
+                Color = color,
+                StockQuantity = stock
+            };
+
+        private static bool IsFootwear(string name)
+            => new[] { "Sneakers", "Shoes", "Boots", "Heels" }
+                .Any(keyword => name.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+
+        private static List<string> PickColors(string name)
+        {
+            var KnownColors = new[]
+            {
+                "White", "Black", "Red", "Blue", "Green", "Camel", "Brown",
+                "Beige", "Grey", "Navy", "Pink", "Denim"
+            };
+            var Palette = new[] { "Black", "White", "Navy", "Beige", "Grey", "Olive", "Burgundy" };
+
+            var Colors = new List<string>();
+            foreach (var Color in KnownColors)
+            {
+                if (name.Contains(Color, StringComparison.OrdinalIgnoreCase))
+                    Colors.Add(Color == "Denim" ? "Blue" : Color);
+            }
+
+            // Fill up to three colors from the palette, rotated by name so
+            // different products offer different combinations.
+            var Offset = StableSeed(name) % Palette.Length;
+            for (var i = 0; Colors.Count < 3 && i < Palette.Length; i++)
+            {
+                var Color = Palette[(Offset + i) % Palette.Length];
+                if (!Colors.Contains(Color))
+                    Colors.Add(Color);
+            }
+
+            return Colors;
+        }
+
+        private static int StableSeed(string value)
+        {
+            var Seed = 0;
+            foreach (var Character in value)
+                Seed = (Seed * 31 + Character) % 100000;
+            return Seed;
         }
 
         private async Task<List<int>> EnsureSeedDataAsync<T>(List<T> seedData, DbSet<T> dbset, Func<T, string> getName)

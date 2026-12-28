@@ -16,6 +16,7 @@ namespace E_Commerce.Services.Specifications
         {
             AddInclude(P => P.ProductType);
             AddInclude(P => P.ProductBrand);
+            AddInclude(P => P.Variants);
         }
     }
 }

@@ -13,5 +13,9 @@ namespace E_Commerce.Domain.Entities.BasketModule
         public string PictureUrl { get; set; } = default!;
         public decimal Price { get; set; }
         public int Quantity { get; set; }
+        // Chosen variant, with size/color kept as a snapshot for display.
+        public int? VariantId { get; set; }
+        public string? Size { get; set; }
+        public string? Color { get; set; }
     }
 }

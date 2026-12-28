@@ -30,11 +30,14 @@ import { StatusBadge } from '../../shared/status-badge';
 
         <div class="layout">
           <div class="card items">
-            @for (item of order()!.items; track item.productId) {
+            @for (item of order()!.items; track $index) {
               <div class="item">
                 <img [src]="item.pictureUrl" [alt]="item.productName" />
                 <div class="item-info">
                   <span class="item-name">{{ item.productName }}</span>
+                  @if (item.size || item.color) {
+                    <span class="variant">{{ item.size }}@if (item.size && item.color) { &middot; }{{ item.color }}</span>
+                  }
                   <span class="item-meta">EGP {{ item.price | number: '1.0-0' }} &times; {{ item.quantity }}</span>
                 </div>
                 <strong>EGP {{ item.price * item.quantity | number: '1.0-0' }}</strong>
@@ -85,6 +88,7 @@ import { StatusBadge } from '../../shared/status-badge';
     .item:last-child { border-bottom: none; }
     .item img { width: 72px; height: 90px; object-fit: cover; border-radius: 10px; }
     .item-info { display: flex; flex-direction: column; gap: .2rem; }
+    .variant { display: block; color: var(--ink-soft); font-size: .88rem; }
     .item-name { font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; }
     .item-meta { color: var(--ink-soft); font-size: .9rem; }
     .summary { padding: 1.5rem; }

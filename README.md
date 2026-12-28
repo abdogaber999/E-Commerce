@@ -10,9 +10,10 @@ A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework 
 - User registration and login with ASP.NET Core Identity and JWT
 - Seeded demo accounts so visitors can log in and try the app right away
 - Customer, Admin, and view-only DemoAdmin roles
+- Product variants with size and color options, each with its own stock — a size or color can sell out while the product is still available, and low-stock options are highlighted on the product page
 - Customer basket stored in Redis
 - Orders with delivery methods, shipping address, and order history
-- Product inventory: stock is reserved when an order is placed, released on cancellation or failed payment, and products with 10 or fewer left show an "Only X left" badge in the store
+- Product inventory: variant stock is reserved when an order is placed, released on cancellation or failed payment, and products with 10 or fewer left in total show an "Only X left" badge in the store
 - Card payments through Paymob (test mode, Unified Checkout) and Stripe (test mode) with verified callbacks/webhooks, plus cash on delivery
 - Admin order management with a view-only DemoAdmin role
 - Redis response caching for product listing
@@ -170,6 +171,12 @@ dotnet run --project "E-Commerce.Web/E-Commerce.Web.csproj"
 
 In development, open the Swagger UI at `/swagger` on the running API host. The application applies database migrations and seeds initial data on startup.
 
+Stock is stored per product variant (size/color), not on the product itself: `ProductDTO.stockQuantity` is the sum of a product's variants, and the `StockQuantity` values in the catalog seed (`products.json`) are each product's total seed stock, split across its variants when they are first seeded. If your database predates offers and variants, add one migration for the combined schema change (the `OldPrice` column, the `ProductVariants` table, and the variant snapshot columns on order items) instead of separate migrations per feature:
+
+```
+Add-Migration ProductOffersAndVariants -Context StoreDbContext -Project "E Commerce.Persistence" -StartupProject E-Commerce.Web -OutputDir Data/Migrations
+```
+
 ### Run the Angular client
 
 With the API running on `https://localhost:7234` (CORS is enabled for the Angular dev server):
@@ -203,6 +210,8 @@ message while that happens.
 - [x] Stripe and Paymob payments in test mode with verified callbacks, plus cash on delivery
 - [x] Angular storefront and admin area
 - [x] Product inventory with low-stock indicators
+- [x] Product offers with old/new pricing and a home page offers slider
+- [x] Product variants (size/color) with per-variant stock
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests
 - [x] Free hosted demo deployment (Render, Neon, Upstash, Cloudflare Pages)

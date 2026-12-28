@@ -1,4 +1,4 @@
-﻿using E_Commerce.Domain.Entities.ProductModule;
+using E_Commerce.Domain.Entities.ProductModule;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -23,6 +23,9 @@ namespace E_Commerce.Persistence.Data.Configurations
                    .HasMaxLength(200);
 
             builder.Property(X => X.Price)
+                   .HasPrecision(18, 2);
+
+            builder.Property(X => X.OldPrice)
                    .HasPrecision(18, 2);
 
             builder.HasOne(X => X.ProductBrand)

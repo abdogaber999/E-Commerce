@@ -153,12 +153,21 @@ namespace E_Commerce.Persistence.Data.DataSeed
             var TypeIds = await EnsureSeedDataAsync(Types, _dbContext.ProductTypes, type => type.Name);
 
             var Products = await ReadSeedDataAsync<Product>("products.json");
-            var ExistingNames = await _dbContext.Products.Select(product => product.Name).ToListAsync();
+            var ExistingProducts = await _dbContext.Products.ToListAsync();
 
             foreach (var Product in Products)
             {
-                if (ExistingNames.Contains(Product.Name, StringComparer.OrdinalIgnoreCase))
+                var Existing = ExistingProducts.FirstOrDefault(existing =>
+                    string.Equals(existing.Name, Product.Name, StringComparison.OrdinalIgnoreCase));
+
+                if (Existing is not null)
+                {
+                    // Pick up seeded offers on databases created before OldPrice
+                    // existed, without overwriting a price set later.
+                    if (Existing.OldPrice is null && Product.OldPrice.HasValue)
+                        Existing.OldPrice = Product.OldPrice;
                     continue;
+                }
 
                 Product.BrandId = BrandIds[Product.BrandId - 1];
                 Product.TypeId = TypeIds[Product.TypeId - 1];

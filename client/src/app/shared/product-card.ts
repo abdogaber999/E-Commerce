@@ -13,12 +13,20 @@ import { ToastService } from '../core/services/toast.service';
       <a [routerLink]="['/shop', product().id]" class="thumb">
         <img [src]="product().pictureUrl" [alt]="product().name" loading="lazy" />
         <span class="type-tag">{{ product().productType }}</span>
+        @if (product().discountPercentage) {
+          <span class="offer-badge">-{{ product().discountPercentage }}%</span>
+        }
       </a>
       <div class="body">
         <span class="brand">{{ product().productBrand }}</span>
         <a [routerLink]="['/shop', product().id]" class="name">{{ product().name }}</a>
         <div class="row">
-          <span class="price">{{ product().price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+          <span class="prices">
+            <span class="price">{{ product().price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+            @if (product().oldPrice) {
+              <span class="old-price">{{ product().oldPrice | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+            }
+          </span>
           <button type="button" class="btn btn-sm" (click)="addToBasket()">Add to basket</button>
         </div>
       </div>
@@ -37,6 +45,9 @@ import { ToastService } from '../core/services/toast.service';
     .name:hover { color: var(--accent); }
     .row { margin-top: auto; padding-top: .7rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
     .price { font-weight: 700; }
+    .prices { display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
+    .old-price { color: var(--ink-soft); text-decoration: line-through; font-size: .85rem; }
+    .offer-badge { position: absolute; top: .7rem; right: .7rem; background: var(--accent); color: #fff; padding: .2rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .03em; box-shadow: var(--shadow); }
   `,
 })
 export class ProductCard {

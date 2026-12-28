@@ -4,6 +4,8 @@ export interface Product {
   description: string;
   pictureUrl: string;
   price: number;
+  oldPrice?: number | null;
+  discountPercentage?: number;
   productType: string;
   productBrand: string;
 }

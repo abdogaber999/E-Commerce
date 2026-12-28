@@ -98,7 +98,7 @@ namespace E_Commerce.Web
             });
             builder.Services.AddScoped<IDataInitializer , DataInitializer>();
             builder.Services.AddScoped<IUnitOfWork , UnitOfWork>();
-            builder.Services.AddAutoMapper(typeof(ServicesAssemplyReference).Assembly);
+            builder.Services.AddAutoMapper(cfg => { }, typeof(ServicesAssemplyReference).Assembly);
             builder.Services.AddScoped<IProductService , ProductService>();
             builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
             {

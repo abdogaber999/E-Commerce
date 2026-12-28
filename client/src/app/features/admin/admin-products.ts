@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,7 +7,7 @@ import { ProductService } from '../../core/services/product.service';
 
 @Component({
   selector: 'app-admin-products',
-  imports: [RouterLink, FormsModule, CurrencyPipe],
+  imports: [RouterLink, FormsModule, DecimalPipe],
   template: `
     <div class="toolbar">
       <input class="input search-input" type="search" placeholder="Search products..."
@@ -30,7 +30,7 @@ import { ProductService } from '../../core/services/product.service';
                 <td><strong>{{ product.name }}</strong></td>
                 <td>{{ product.productBrand }}</td>
                 <td>{{ product.productType }}</td>
-                <td>{{ product.price | currency: 'EGP' : 'symbol' : '1.0-0' }}</td>
+                <td>EGP {{ product.price | number: '1.0-0' }}</td>
                 <td><a [routerLink]="['/shop', product.id]" class="view">View in store</a></td>
               </tr>
             }

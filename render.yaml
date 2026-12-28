@@ -1,0 +1,36 @@
+# Render blueprint for the free API service.
+# Secrets are entered in the Render dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: ecommerce-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DatabaseProvider
+        value: Postgres
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: ConnectionStrings__IdentityConnection
+        sync: false
+      - key: ConnectionStrings__RedisConnection
+        sync: false
+      - key: JwtSettings__Key
+        generateValue: true
+      - key: JwtSettings__Issuer
+        value: E-Commerce
+      - key: JwtSettings__Audience
+        value: E-Commerce
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: URLs__BaseUrl
+        sync: false
+      - key: StripeSettings__PublishableKey
+        sync: false
+      - key: StripeSettings__SecretKey
+        sync: false
+      - key: StripeSettings__WebhookSecret
+        sync: false

@@ -10,11 +10,20 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.21" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.10" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
     <PackageReference Include="StackExchange.Redis" Version="2.10.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\E Commerce.Services\E Commerce.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Seed data must travel with the published app (Docker image included). -->
+    <Content Include="Data\DataSeed\JsonFiles\*.json">
+      <Link>DataSeed\JsonFiles\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

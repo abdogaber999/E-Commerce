@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Product } from '../../core/models';
@@ -9,7 +9,7 @@ import { ProductCard } from '../../shared/product-card';
 
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink, CurrencyPipe, ProductCard],
+  imports: [RouterLink, DecimalPipe, ProductCard],
   template: `
     <div class="container">
       @if (loading()) {
@@ -27,7 +27,7 @@ import { ProductCard } from '../../shared/product-card';
           <div class="info">
             <span class="eyebrow">{{ product()!.productBrand }} &middot; {{ product()!.productType }}</span>
             <h1>{{ product()!.name }}</h1>
-            <div class="price">{{ product()!.price | currency: 'EGP' : 'symbol' : '1.0-0' }}</div>
+            <div class="price">EGP {{ product()!.price | number: '1.0-0' }}</div>
             <p class="description">{{ product()!.description }}</p>
             <div class="buy-row">
               <div class="qty">

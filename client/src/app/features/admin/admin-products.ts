@@ -22,7 +22,7 @@ import { ProductService } from '../../core/services/product.service';
     } @else {
       <div class="card table-wrap">
         <table class="table">
-          <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th></th></tr></thead>
+          <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Options</th><th></th></tr></thead>
           <tbody>
             @for (product of products(); track product.id) {
               <tr>
@@ -31,6 +31,8 @@ import { ProductService } from '../../core/services/product.service';
                 <td>{{ product.productBrand }}</td>
                 <td>{{ product.productType }}</td>
                 <td>EGP {{ product.price | number: '1.0-0' }}</td>
+                <td [class.low-stock]="product.stockQuantity <= 10">{{ product.stockQuantity }}</td>
+                <td>{{ product.variants?.length ?? 0 }}</td>
                 <td><a [routerLink]="['/shop', product.id]" class="view">View in store</a></td>
               </tr>
             }
@@ -50,6 +52,7 @@ import { ProductService } from '../../core/services/product.service';
     .count { color: var(--ink-soft); font-size: .92rem; }
     .table-wrap { padding: .6rem 1.2rem; overflow-x: auto; }
     td img { width: 46px; height: 58px; object-fit: cover; border-radius: 8px; }
+    .low-stock { color: #c2410c; font-weight: 700; }
     .view { font-weight: 600; color: var(--accent); white-space: nowrap; }
     .pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.6rem; }
   `,

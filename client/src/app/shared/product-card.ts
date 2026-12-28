@@ -19,7 +19,13 @@ import { ToastService } from '../core/services/toast.service';
         <a [routerLink]="['/shop', product().id]" class="name">{{ product().name }}</a>
         <div class="row">
           <span class="price">EGP {{ product().price | number: '1.0-0' }}</span>
-          <button type="button" class="btn btn-sm" (click)="addToBasket()">Add to basket</button>
+          @if (product().stockQuantity <= 0) {
+            <button type="button" class="btn btn-sm" disabled>Sold out</button>
+          } @else if (hasOptions()) {
+            <a [routerLink]="['/shop', product().id]" class="btn btn-sm">Choose options</a>
+          } @else {
+            <button type="button" class="btn btn-sm" (click)="addToBasket()">Add to basket</button>
+          }
         </div>
       </div>
     </article>
@@ -44,8 +50,12 @@ export class ProductCard {
   private basket = inject(BasketService);
   private toast = inject(ToastService);
 
+  hasOptions(): boolean {
+    return this.product().variants?.some((v) => v.size || v.color) ?? false;
+  }
+
   addToBasket(): void {
-    this.basket.addItem(this.product()).subscribe({
+    this.basket.addItem(this.product(), 1, this.product().variants?.[0]).subscribe({
       next: () => this.toast.success(`${this.product().name} added to your basket.`),
       error: () => this.toast.error('Could not add the item. Is the API running?'),
     });

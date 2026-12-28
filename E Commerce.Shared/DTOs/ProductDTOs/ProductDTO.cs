@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,5 +15,8 @@ namespace E_Commerce.Shared.DTOs.ProductDTOs
         public decimal Price { get; set; } 
         public string ProductType { get; set; } = default!;
         public string ProductBrand { get; set; } = default!;
+        // Total across all variants, for cards and the low-stock badge.
+        public int StockQuantity { get; set; }
+        public ICollection<ProductVariantDTO> Variants { get; set; } = [];
     }
 }

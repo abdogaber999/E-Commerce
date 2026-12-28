@@ -50,13 +50,28 @@ namespace E_Commerce.Services
                 if (Product is null)
                     return Error.NotFound("Product.NotFound", $"Product With Id {Item.Id} Is NotFound");
 
+                // The chosen size/color must belong to this product; the
+                // snapshot keeps what the customer picked on the order.
+                ProductVariant? Variant = null;
+                if (Item.VariantId.HasValue)
+                {
+                    Variant = await _unitOfWork.GetRepository<ProductVariant, int>()
+                        .GetByIdAsync(Item.VariantId.Value);
+                    if (Variant is null || Variant.ProductId != Product.Id)
+                        return Error.Validation("ProductVariant.Invalid",
+                            $"The selected option of {Product.Name} is not available");
+                }
+
                 OrderItems.Add(new OrderItem
                 {
                     ProductId = Product.Id,
                     ProductName = Product.Name,
                     PictureUrl = Product.PictureUrl,
                     Price = Product.Price,
-                    Quantity = Item.Quantity
+                    Quantity = Item.Quantity,
+                    VariantId = Variant?.Id,
+                    Size = Variant?.Size,
+                    Color = Variant?.Color
                 });
             }
 
@@ -83,6 +98,10 @@ namespace E_Commerce.Services
 
             if (Order is null)
             {
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, OrderItems);
+                if (StockError is not null)
+                    return Result<OrderDTO>.Fail(StockError);
+
                 Order = new Order
                 {
                     BuyerEmail = buyerEmail,
@@ -98,6 +117,16 @@ namespace E_Commerce.Services
             }
             else
             {
+                // Replacing the items of an existing order: release the old
+                // reservation before reserving the new items. A failed
+                // payment had already released its stock.
+                if (StockHelper.HoldsStock(Order.Status))
+                    await StockHelper.ReleaseAsync(_unitOfWork, Order.Items);
+
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, OrderItems);
+                if (StockError is not null)
+                    return Result<OrderDTO>.Fail(StockError);
+
                 Order.ShippingAddress = _mapper.Map<ShippingAddress>(createOrderDTO.ShippingAddress);
                 Order.DeliveryMethodId = DeliveryMethod.Id;
                 Order.DeliveryMethod = DeliveryMethod;
@@ -168,6 +197,15 @@ namespace E_Commerce.Services
             if (!IsValidTransition(Order.Status, NewStatus))
                 return Error.Validation("Order.InvalidTransition",
                     $"Order can not move from {Order.Status} to {NewStatus}");
+
+            if (StockHelper.HoldsStock(Order.Status) && !StockHelper.HoldsStock(NewStatus))
+                await StockHelper.ReleaseAsync(_unitOfWork, Order.Items);
+            else if (!StockHelper.HoldsStock(Order.Status) && StockHelper.HoldsStock(NewStatus))
+            {
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, Order.Items);
+                if (StockError is not null)
+                    return Result<OrderDTO>.Fail(StockError);
+            }
 
             Order.Status = NewStatus;
             _unitOfWork.GetRepository<Order, int>().Update(Order);

@@ -24,11 +24,14 @@ import { ToastService } from '../../core/services/toast.service';
       } @else {
         <div class="layout">
           <div class="items card">
-            @for (item of basket.basket()!.items; track item.id) {
+            @for (item of basket.basket()!.items; track item.id + '-' + (item.variantId ?? 0)) {
               <div class="item">
                 <a [routerLink]="['/shop', item.id]"><img [src]="item.pictureUrl" [alt]="item.productName" /></a>
                 <div class="item-info">
                   <a [routerLink]="['/shop', item.id]" class="item-name">{{ item.productName }}</a>
+                  @if (item.size || item.color) {
+                    <span class="variant">{{ item.size }}@if (item.size && item.color) { &middot; }{{ item.color }}</span>
+                  }
                   <span class="item-price">EGP {{ item.price | number: '1.0-0' }} each</span>
                   <button type="button" class="remove" (click)="remove(item)">Remove</button>
                 </div>
@@ -60,6 +63,7 @@ import { ToastService } from '../../core/services/toast.service';
     .item:last-child { border-bottom: none; }
     .item img { width: 84px; height: 104px; object-fit: cover; border-radius: 10px; }
     .item-info { display: flex; flex-direction: column; gap: .25rem; }
+    .variant { display: block; color: var(--ink-soft); font-size: .88rem; }
     .item-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
     .item-price { color: var(--ink-soft); font-size: .9rem; }
     .remove { align-self: flex-start; background: none; border: none; padding: 0; color: var(--danger); font-size: .88rem; font-weight: 600; }

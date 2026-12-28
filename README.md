@@ -9,6 +9,7 @@ A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework 
 - User registration and login with ASP.NET Core Identity and JWT
 - Seeded demo accounts so visitors can log in and try the app right away
 - Customer, Admin, and view-only DemoAdmin roles
+- Product variants with size and color options, each with its own stock — a size or color can sell out while the product is still available, and low-stock options are highlighted on the product page
 - Customer basket stored in Redis
 - Orders with delivery methods, shipping address, and order history
 - Card payments through Stripe (test mode) with webhook confirmation, plus cash on delivery
@@ -174,6 +175,7 @@ message while that happens.
 - [x] Orders, delivery methods, and checkout flow
 - [x] Stripe payments in test mode with webhooks, plus cash on delivery
 - [x] Angular storefront and admin area
+- [x] Product variants (size/color) with per-variant stock
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests
 - [x] Free hosted demo deployment (Render, Neon, Upstash, Cloudflare Pages)

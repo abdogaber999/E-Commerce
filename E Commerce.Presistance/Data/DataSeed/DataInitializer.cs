@@ -168,6 +168,11 @@ namespace E_Commerce.Persistence.Data.DataSeed
                     // overwritten, so restarts do not undo order decrements.
                     if (Existing.StockQuantity < 0)
                         Existing.StockQuantity = Product.StockQuantity;
+
+                    // Pick up seeded offers on databases created before OldPrice
+                    // existed, without overwriting a price set later.
+                    if (Existing.OldPrice is null && Product.OldPrice.HasValue)
+                        Existing.OldPrice = Product.OldPrice;
                     continue;
                 }
 

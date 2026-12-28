@@ -14,6 +14,9 @@ namespace E_Commerce.Domain.Entities.ProductModule
         public decimal Price { get; set; }
         public int StockQuantity { get; set; }
 
+        // Price before the current offer, when the product is discounted.
+        public decimal? OldPrice { get; set; }
+
         #region Relationships
         public int BrandId { get; set; }
         public ProductBrand ProductBrand { get; set; } = default!;

@@ -28,7 +28,13 @@ import { StockBadge } from '../../shared/stock-badge';
           <div class="info">
             <span class="eyebrow">{{ product()!.productBrand }} &middot; {{ product()!.productType }}</span>
             <h1>{{ product()!.name }}</h1>
-            <div class="price">EGP {{ product()!.price | number: '1.0-0' }}</div>
+            <div class="price-row">
+              <span class="price">EGP {{ product()!.price | number: '1.0-0' }}</span>
+              @if (product()!.oldPrice) {
+                <span class="old-price">EGP {{ product()!.oldPrice | number: '1.0-0' }}</span>
+                <span class="offer-badge">Save {{ product()!.discountPercentage }}%</span>
+              }
+            </div>
             <p class="description">{{ product()!.description }}</p>
             <div class="stock-line"><app-stock-badge [stock]="product()!.stockQuantity" /></div>
             <div class="buy-row">
@@ -73,6 +79,9 @@ import { StockBadge } from '../../shared/stock-badge';
     .photo img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
     .info h1 { font-size: 2.4rem; margin: .4rem 0 .6rem; }
     .price { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .price-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+    .old-price { color: var(--ink-soft); text-decoration: line-through; font-size: 1.1rem; }
+    .offer-badge { background: var(--accent); color: #fff; padding: .25rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 800; }
     .description { color: var(--ink-soft); font-size: 1.02rem; margin: 1.1rem 0 1.6rem; }
     .stock-line { margin: -.6rem 0 1.2rem; font-size: 1rem; }
     .buy-row { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }

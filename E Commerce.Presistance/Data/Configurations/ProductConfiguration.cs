@@ -31,6 +31,9 @@ namespace E_Commerce.Persistence.Data.Configurations
             builder.Property(X => X.StockQuantity)
                    .HasDefaultValue(-1);
 
+            builder.Property(X => X.OldPrice)
+                   .HasPrecision(18, 2);
+
             builder.HasOne(X => X.ProductBrand)
                    .WithMany()
                    .HasForeignKey(X => X.BrandId);

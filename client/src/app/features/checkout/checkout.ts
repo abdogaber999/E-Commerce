@@ -263,13 +263,18 @@ export class Checkout implements OnInit {
           .createPaymentIntent(basket.id, deliveryMethodId)
           .toPromise();
         if (!updatedBasket?.clientSecret) throw new Error('No client secret returned.');
-        const result = await this.stripe.confirmCardPayment(updatedBasket.clientSecret, {
-          payment_method: { card: this.card },
-        });
-        if (result.error && result.paymentIntent?.status !== 'succeeded') {
-          this.error.set(result.error.message ?? 'Card payment failed.');
-          this.submitting.set(false);
-          return;
+        // A previous attempt may already have paid this basket; confirming
+        // a succeeded intent again only returns a processing error.
+        const existing = await this.stripe.retrievePaymentIntent(updatedBasket.clientSecret);
+        if (existing.paymentIntent?.status !== 'succeeded') {
+          const result = await this.stripe.confirmCardPayment(updatedBasket.clientSecret, {
+            payment_method: { card: this.card },
+          });
+          if (result.error) {
+            this.error.set(result.error.message ?? 'Card payment failed.');
+            this.submitting.set(false);
+            return;
+          }
         }
       }
 

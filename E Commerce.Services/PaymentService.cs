@@ -80,7 +80,7 @@ namespace E_Commerce.Services
                 }
                 else
                 {
-                    Intent = await Client.V1.PaymentIntents.UpdateAsync(Basket.PaymentIntentId,
+                    Intent = await Client.V1.PaymentIntents.GetAsync(Basket.PaymentIntentId); if (Intent.Status == "succeeded") { } else if (Intent.Status == "canceled") { Intent = await Client.V1.PaymentIntents.CreateAsync(new PaymentIntentCreateOptions { Amount = Amount, Currency = "egp", AllowedPaymentMethodTypes = new List<string> { "card" } }); } else Intent = await Client.V1.PaymentIntents.UpdateAsync(Basket.PaymentIntentId,
                         new PaymentIntentUpdateOptions { Amount = Amount });
                 }
 
@@ -172,3 +172,4 @@ namespace E_Commerce.Services
         }
     }
 }
+

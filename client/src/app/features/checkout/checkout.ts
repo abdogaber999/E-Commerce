@@ -266,7 +266,7 @@ export class Checkout implements OnInit {
         const result = await this.stripe.confirmCardPayment(updatedBasket.clientSecret, {
           payment_method: { card: this.card },
         });
-        if (result.error) {
+        if (result.error && result.paymentIntent?.status !== 'succeeded') {
           this.error.set(result.error.message ?? 'Card payment failed.');
           this.submitting.set(false);
           return;
@@ -304,3 +304,4 @@ export class Checkout implements OnInit {
     }
   }
 }
+

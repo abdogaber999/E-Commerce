@@ -2,6 +2,13 @@
 
 A full-stack e-commerce project: a layered ASP.NET Core 8 API (Entity Framework Core, SQL Server, Redis) with an Angular storefront and admin area in the `client` folder. Built as a portfolio project that can be tried end to end with the seeded demo accounts below.
 
+## Live Demo
+
+- Store: https://ecommerce-abdelrahman.pages.dev/
+- API: https://ecommerce-abdelrahman.doasp.net/health
+- Demo customer: `demo@ecommerce.local` / `Demo@12345`
+- Demo admin (view-only): `admin@ecommerce.local` / `Admin@12345`
+
 ## Current Features
 
 - Product catalog seeded with 56 products across 12 brands and 5 product types

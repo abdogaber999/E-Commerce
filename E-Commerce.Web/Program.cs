@@ -36,6 +36,15 @@ namespace E_Commerce.Web
             #region Add services to the container
 
             builder.Services.AddControllers();
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AngularClient", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
@@ -140,6 +149,7 @@ namespace E_Commerce.Web
 
 
             app.UseStaticFiles();
+            app.UseCors("AngularClient");
             app.UseAuthentication();
             app.UseAuthorization();
 

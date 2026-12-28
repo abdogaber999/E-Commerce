@@ -1,8 +1,38 @@
 [
-  { "Name": "H&M" },
-  { "Name": "ZARA" },
-  { "Name": "Nike" },
-  { "Name": "Activ" },
-  { "Name": "Mango" },
-  { "Name": "Levi's" }
+  {
+    "Name": "H&M"
+  },
+  {
+    "Name": "ZARA"
+  },
+  {
+    "Name": "Nike"
+  },
+  {
+    "Name": "Activ"
+  },
+  {
+    "Name": "Mango"
+  },
+  {
+    "Name": "Levi's"
+  },
+  {
+    "Name": "Adidas"
+  },
+  {
+    "Name": "Bershka"
+  },
+  {
+    "Name": "Pull&Bear"
+  },
+  {
+    "Name": "Stradivarius"
+  },
+  {
+    "Name": "DeFacto"
+  },
+  {
+    "Name": "LC Waikiki"
+  }
 ]

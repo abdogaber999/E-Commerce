@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,6 +12,7 @@ namespace E_Commerce.Domain.Entities.ProductModule
         public string Description { get; set; } = default!;
         public string PictureUrl { get; set; } = default!;
         public decimal Price { get; set; }
+        public int StockQuantity { get; set; }
 
         #region Relationships
         public int BrandId { get; set; }

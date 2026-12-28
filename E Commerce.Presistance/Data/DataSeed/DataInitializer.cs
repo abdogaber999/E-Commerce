@@ -153,12 +153,23 @@ namespace E_Commerce.Persistence.Data.DataSeed
             var TypeIds = await EnsureSeedDataAsync(Types, _dbContext.ProductTypes, type => type.Name);
 
             var Products = await ReadSeedDataAsync<Product>("products.json");
-            var ExistingNames = await _dbContext.Products.Select(product => product.Name).ToListAsync();
+            var ExistingProducts = await _dbContext.Products.ToListAsync();
 
             foreach (var Product in Products)
             {
-                if (ExistingNames.Contains(Product.Name, StringComparer.OrdinalIgnoreCase))
+                var Existing = ExistingProducts.FirstOrDefault(product =>
+                    string.Equals(product.Name, Product.Name, StringComparison.OrdinalIgnoreCase));
+
+                if (Existing is not null)
+                {
+                    // Products that existed before inventory was added carry
+                    // the -1 default; fill their stock once from the seed.
+                    // A real stock value (including 0, sold out) is never
+                    // overwritten, so restarts do not undo order decrements.
+                    if (Existing.StockQuantity < 0)
+                        Existing.StockQuantity = Product.StockQuantity;
                     continue;
+                }
 
                 Product.BrandId = BrandIds[Product.BrandId - 1];
                 Product.TypeId = TypeIds[Product.TypeId - 1];

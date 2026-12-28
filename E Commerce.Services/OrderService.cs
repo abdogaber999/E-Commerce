@@ -63,6 +63,29 @@ namespace E_Commerce.Services
             var Subtotal = OrderItems.Sum(I => I.Price * I.Quantity);
             string? ClientSecret = null;
 
+            // Fail fast on stock before creating a payment intent. An
+            // existing order that already holds stock is checked again
+            // below, after its old items are released.
+            Order? ExistingOrder = null;
+            if (!string.IsNullOrEmpty(Basket.PaymentIntentId))
+            {
+                var ExistingSpec = new OrderByPaymentIntentSpecification(Basket.PaymentIntentId);
+                ExistingOrder = await _unitOfWork.GetRepository<Order, int>().GetByIdAsync(ExistingSpec);
+            }
+
+            if (ExistingOrder is null || !StockHelper.HoldsStock(ExistingOrder.Status))
+            {
+                foreach (var Item in Basket.Items)
+                {
+                    var Product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(Item.Id);
+                    if (Product is not null && Item.Quantity > Product.StockQuantity)
+                        return Error.Validation("Product.OutOfStock",
+                            Product.StockQuantity <= 0
+                                ? $"{Product.Name} is out of stock"
+                                : $"Only {Product.StockQuantity} left of {Product.Name}");
+                }
+            }
+
             if (PaymentMethod == PaymentMethod.Card)
             {
                 var PaymentResult = await _paymentService
@@ -83,6 +106,10 @@ namespace E_Commerce.Services
 
             if (Order is null)
             {
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, OrderItems);
+                if (StockError is not null)
+                    return StockError;
+
                 Order = new Order
                 {
                     BuyerEmail = buyerEmail,
@@ -98,6 +125,17 @@ namespace E_Commerce.Services
             }
             else
             {
+                // Replacing the items of an order that already holds stock:
+                // release the old items first, then reserve the new ones.
+                // Nothing is saved yet, so returning on a stock error
+                // leaves the database untouched.
+                if (StockHelper.HoldsStock(Order.Status))
+                    await StockHelper.ReleaseAsync(_unitOfWork, Order.Items);
+
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, OrderItems);
+                if (StockError is not null)
+                    return StockError;
+
                 Order.ShippingAddress = _mapper.Map<ShippingAddress>(createOrderDTO.ShippingAddress);
                 Order.DeliveryMethodId = DeliveryMethod.Id;
                 Order.DeliveryMethod = DeliveryMethod;
@@ -168,6 +206,19 @@ namespace E_Commerce.Services
             if (!IsValidTransition(Order.Status, NewStatus))
                 return Error.Validation("Order.InvalidTransition",
                     $"Order can not move from {Order.Status} to {NewStatus}");
+
+            // Cancelling or failing payment releases the reserved stock;
+            // moving a failed order back to Pending reserves it again.
+            if (StockHelper.HoldsStock(Order.Status) && !StockHelper.HoldsStock(NewStatus))
+            {
+                await StockHelper.ReleaseAsync(_unitOfWork, Order.Items);
+            }
+            else if (!StockHelper.HoldsStock(Order.Status) && StockHelper.HoldsStock(NewStatus))
+            {
+                var StockError = await StockHelper.ReserveAsync(_unitOfWork, Order.Items);
+                if (StockError is not null)
+                    return StockError;
+            }
 
             Order.Status = NewStatus;
             _unitOfWork.GetRepository<Order, int>().Update(Order);

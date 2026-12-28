@@ -15,6 +15,7 @@ namespace E_Commerce.Services.Specifications
         {
             AddInclude(P => P.ProductType);
             AddInclude(P => P.ProductBrand);
+            AddInclude(P => P.Variants);
         }
         // Get All Products 
         public ProductWithTypeAndBrandSpecification(ProductQueryParams queryParams)
@@ -22,6 +23,7 @@ namespace E_Commerce.Services.Specifications
         {
             AddInclude(P => P.ProductType);
             AddInclude(P => P.ProductBrand);
+            AddInclude(P => P.Variants);
 
             switch(queryParams.Sort)
             {

@@ -12,7 +12,9 @@ namespace E_Commerce.Domain.Entities.ProductModule
         public string Description { get; set; } = default!;
         public string PictureUrl { get; set; } = default!;
         public decimal Price { get; set; }
-        public int StockQuantity { get; set; }
+
+        // Stock lives on the variants; the product total shown in the
+        // store is the sum of its variants.
 
         // Price before the current offer, when the product is discounted.
         public decimal? OldPrice { get; set; }
@@ -22,6 +24,7 @@ namespace E_Commerce.Domain.Entities.ProductModule
         public ProductBrand ProductBrand { get; set; } = default!;
         public int TypeId { get; set; }
         public ProductType ProductType { get; set; } = default!;
+        public ICollection<ProductVariant> Variants { get; set; } = [];
         #endregion
     }
 }

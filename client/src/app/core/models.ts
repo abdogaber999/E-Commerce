@@ -1,3 +1,10 @@
+export interface ProductVariant {
+  id: number;
+  size?: string | null;
+  color?: string | null;
+  stockQuantity: number;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -9,6 +16,7 @@ export interface Product {
   productType: string;
   productBrand: string;
   stockQuantity: number;
+  variants: ProductVariant[];
 }
 
 export interface Brand {
@@ -45,6 +53,9 @@ export interface BasketItem {
   pictureUrl: string;
   price: number;
   quantity: number;
+  variantId?: number | null;
+  size?: string | null;
+  color?: string | null;
 }
 
 export interface Basket {
@@ -84,6 +95,8 @@ export interface OrderItem {
   pictureUrl: string;
   price: number;
   quantity: number;
+  size?: string | null;
+  color?: string | null;
 }
 
 export type OrderStatus =

@@ -26,14 +26,17 @@ import { ToastService } from '../../core/services/toast.service';
       } @else {
         <div class="layout">
           <div class="items card">
-            @for (item of basket.basket()!.items; track item.id) {
+            @for (item of basket.basket()!.items; track item.id + '-' + (item.variantId ?? 0)) {
               <div class="item">
                 <a [routerLink]="['/shop', item.id]"><img [src]="item.pictureUrl" [alt]="item.productName" /></a>
                 <div class="item-info">
                   <a [routerLink]="['/shop', item.id]" class="item-name">{{ item.productName }}</a>
+                  @if (item.size || item.color) {
+                    <span class="variant">{{ item.size }}@if (item.size && item.color) { &middot; }{{ item.color }}</span>
+                  }
                   <span class="item-price">EGP {{ item.price | number: '1.0-0' }} each</span>
-                  @if (stockOf(item.id) !== undefined) {
-                    <app-stock-badge [stock]="stockOf(item.id)!" />
+                  @if (stockOf(item) !== undefined) {
+                    <app-stock-badge [stock]="stockOf(item)!" />
                   }
                   <button type="button" class="remove" (click)="remove(item)">Remove</button>
                 </div>
@@ -41,7 +44,7 @@ import { ToastService } from '../../core/services/toast.service';
                   <button type="button" (click)="changeQty(item, -1)" aria-label="Decrease quantity">-</button>
                   <span>{{ item.quantity }}</span>
                   <button type="button" (click)="changeQty(item, 1)" aria-label="Increase quantity"
-                          [disabled]="stockOf(item.id) !== undefined && item.quantity >= stockOf(item.id)!">+</button>
+                          [disabled]="stockOf(item) !== undefined && item.quantity >= stockOf(item)!">+</button>
                 </div>
                 <div class="line-total">EGP {{ item.price * item.quantity | number: '1.0-0' }}</div>
               </div>
@@ -66,6 +69,7 @@ import { ToastService } from '../../core/services/toast.service';
     .item:last-child { border-bottom: none; }
     .item img { width: 84px; height: 104px; object-fit: cover; border-radius: 10px; }
     .item-info { display: flex; flex-direction: column; gap: .25rem; }
+    .variant { display: block; color: var(--ink-soft); font-size: .88rem; }
     .item-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
     .item-price { color: var(--ink-soft); font-size: .9rem; }
     .remove { align-self: flex-start; background: none; border: none; padding: 0; color: var(--danger); font-size: .88rem; font-weight: 600; }
@@ -87,25 +91,35 @@ export class BasketPage implements OnInit {
   basket = inject(BasketService);
   private toast = inject(ToastService);
   private productService = inject(ProductService);
-  private stock = signal<Record<number, number>>({});
+  private stock = signal<Record<string, number>>({});
 
   ngOnInit(): void {
-    // Basket items do not carry stock, so read the live counts.
+    // Basket items do not carry stock, so read the live counts. Stock is
+    // per variant: two sizes of one product have separate limits.
     for (const item of this.basket.basket()?.items ?? []) {
       this.productService.getProduct(item.id).subscribe({
-        next: (product) =>
-          this.stock.update((map) => ({ ...map, [item.id]: product.stockQuantity })),
+        next: (product) => {
+          const variant = product.variants?.find((v) => v.id === item.variantId);
+          this.stock.update((map) => ({
+            ...map,
+            [this.stockKey(item)]: variant?.stockQuantity ?? product.stockQuantity,
+          }));
+        },
         error: () => undefined,
       });
     }
   }
 
-  stockOf(productId: number): number | undefined {
-    return this.stock()[productId];
+  private stockKey(item: BasketItem): string {
+    return `${item.id}-${item.variantId ?? 0}`;
+  }
+
+  stockOf(item: BasketItem): number | undefined {
+    return this.stock()[this.stockKey(item)];
   }
 
   changeQty(item: BasketItem, delta: number): void {
-    this.basket.setQuantity(item, item.quantity + delta, this.stockOf(item.id)).subscribe({
+    this.basket.setQuantity(item, item.quantity + delta, this.stockOf(item)).subscribe({
       error: (err: Error) => this.toast.error(err.message || 'Could not update the basket.'),
     });
   }

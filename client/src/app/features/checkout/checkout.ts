@@ -134,9 +134,9 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
 
             <aside class="summary card">
               <h2>Order summary</h2>
-              @for (item of basket.basket()!.items; track item.id) {
+              @for (item of basket.basket()!.items; track item.id + '-' + (item.variantId ?? 0)) {
                 <div class="row item-row">
-                  <span>{{ item.productName }} <small>&times; {{ item.quantity }}</small></span>
+                  <span>{{ item.productName }}@if (item.size || item.color) { <small>({{ item.size }}@if (item.size && item.color) {, }{{ item.color }})</small> } <small>&times; {{ item.quantity }}</small></span>
                   <span>EGP {{ item.price * item.quantity | number: '1.0-0' }}</span>
                 </div>
               }

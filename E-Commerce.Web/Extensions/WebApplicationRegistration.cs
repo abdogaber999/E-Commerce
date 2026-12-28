@@ -1,4 +1,4 @@
-﻿using E_Commerce.Domain.Contracts;
+using E_Commerce.Domain.Contracts;
 using E_Commerce.Persistence.Data.DbContexts;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -14,6 +14,11 @@ namespace E_Commerce.Web.Extensions
             var PendingMigrations = await dbContextService.Database.GetPendingMigrationsAsync();
             if (PendingMigrations.Any())
               await dbContextService.Database.MigrateAsync();
+
+            var identityDbContextService = Scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
+            var PendingIdentityMigrations = await identityDbContextService.Database.GetPendingMigrationsAsync();
+            if (PendingIdentityMigrations.Any())
+              await identityDbContextService.Database.MigrateAsync();
 
             return app;
         }

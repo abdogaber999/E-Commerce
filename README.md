@@ -6,6 +6,9 @@ A layered e-commerce backend built with ASP.NET Core 8, Entity Framework Core, S
 
 - Product catalog with brands and product types
 - Product search, filtering, sorting, and pagination using the Specification pattern
+- User registration and login with ASP.NET Core Identity and JWT
+- Seeded demo accounts so visitors can log in and try the app right away
+- Customer, Admin, and view-only DemoAdmin roles
 - Customer basket stored in Redis
 - Redis response caching for product listing
 - Repository and Unit of Work patterns
@@ -37,6 +40,7 @@ The solution follows a layered architecture:
 - Redis with StackExchange.Redis
 - AutoMapper
 - Swagger/OpenAPI
+- ASP.NET Core Identity with JWT bearer authentication
 
 ## API Overview
 
@@ -49,6 +53,9 @@ The solution follows a layered architecture:
 | `GET` | `/api/Baskets?id={id}` | Get a customer basket |
 | `POST` | `/api/Baskets` | Create or update a customer basket |
 | `DELETE` | `/api/Baskets/{id}` | Delete a customer basket |
+| `POST` | `/api/Account/Register` | Register a new customer account |
+| `POST` | `/api/Account/Login` | Login and get a JWT |
+| `GET` | `/api/Account` | Get the current user (requires a JWT) |
 
 ## Getting Started
 
@@ -66,12 +73,24 @@ Set the connection strings for your local environment in `E-Commerce.Web/appsett
 {
   "ConnectionStrings": {
     "DefaultConnection": "Server=.;Database=ECommerce;Trusted_Connection=True;TrustServerCertificate=True;",
+    "IdentityConnection": "Server=.;Database=ECommerceIdentity;Trusted_Connection=True;TrustServerCertificate=True;",
     "RedisConnection": "localhost:6379"
   }
 }
 ```
 
-Do not commit real credentials or production secrets.
+Authentication uses a separate identity database (`IdentityConnection`) and a JWT signing key. Set `JwtSettings:Key` to a long random value through user secrets or environment variables outside development. To seed an admin account on first run, also set `AdminUser:Email` and `AdminUser:Password` the same way; leave them empty to skip admin seeding.
+
+Two demo accounts are seeded on startup so visitors can log in and try the app without registering first. Use them through the normal login endpoint:
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `demo@ecommerce.local` | `Demo@12345` | Customer |
+| `admin@ecommerce.local` | `Admin@12345` | DemoAdmin |
+
+The demo admin account has the view-only `DemoAdmin` role: it can open the admin area and read its data, but management actions (creating, updating, or deleting) require a real `Admin` account. Admin endpoints allow `Admin` and `DemoAdmin` for reads, and `Admin` only for changes.
+
+These are demo accounts for trying the app only. Change or remove them before any real deployment, and do not commit real credentials or production secrets.
 
 ### Run
 
@@ -84,7 +103,7 @@ In development, open the Swagger UI at `/swagger` on the running API host. The a
 
 ## Roadmap
 
-- [ ] Authentication and authorization with ASP.NET Core Identity and JWT
+- [x] Authentication and authorization with ASP.NET Core Identity and JWT
 - [ ] Orders, delivery methods, and checkout flow
 - [ ] Stripe payments in test mode with webhooks, plus cash on delivery
 - [ ] Angular storefront and admin area

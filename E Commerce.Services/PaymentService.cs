@@ -8,6 +8,7 @@ using E_Commerce.Shared.CommonResult;
 using E_Commerce.Shared.DTOs.BasketDTOs;
 using Microsoft.Extensions.Configuration;
 using Stripe;
+using Product = E_Commerce.Domain.Entities.ProductModule.Product;
 
 namespace E_Commerce.Services
 {
@@ -74,7 +75,7 @@ namespace E_Commerce.Services
                     {
                         Amount = Amount,
                         Currency = "egp",
-                        PaymentMethodTypes = new List<string> { "card" }
+                        AllowedPaymentMethodTypes = new List<string> { "card" }
                     });
                 }
                 else

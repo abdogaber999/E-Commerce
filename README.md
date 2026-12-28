@@ -134,7 +134,9 @@ The secret key and the card integration id must both be test mode (or both live)
 
 Pay with a Paymob test card to complete a trial purchase: Visa `4111 1111 1111 1111` or Mastercard `5123 4567 8901 2346`, expiry `01/39`, CVV `123`. Without Paymob settings configured, choosing Paymob at checkout returns a clear error and cash on delivery orders still work; a pending Paymob order can be paid later from its order details page.
 
-### Stripe Order totals are always calculated on the server from database prices and the selected delivery method. For card orders, the API creates a Stripe PaymentIntent and returns its client secret; the order is marked as paid only after Stripe confirms the payment through the webhook.
+### Stripe
+
+Order totals are always calculated on the server from database prices and the selected delivery method. For card orders, the API creates a Stripe PaymentIntent and returns its client secret; the order is marked as paid only after Stripe confirms the payment through the webhook.
 
 To try card payments, create a free Stripe account, switch the dashboard to test mode, and set the test keys through user secrets or environment variables (never commit real keys):
 
@@ -177,6 +179,20 @@ npm start
 
 Then open `http://localhost:4200`. Log in with one of the demo accounts above — the login page can fill them in with one click — add products to the basket, and check out with cash on delivery, or with the Stripe test card once test keys are configured (the publishable key goes in `client/src/environments/environment.ts`). See `client/README.md` for details.
 
+## Live Demo Deployment
+
+The project is ready to deploy on free tiers with no credit card: the Angular
+client on Cloudflare Pages, the API as a Docker web service on Render, PostgreSQL
+on Neon, and Redis on Upstash. Local development keeps using SQL Server and a
+local Redis; the hosted demo switches the database provider with the
+`DatabaseProvider=Postgres` environment variable. See
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the step-by-step guide and the
+environment variables each service needs.
+
+Note: the free API host sleeps after a period without visitors, so the first
+request can take up to a minute while it wakes up. The client shows a short
+message while that happens.
+
 ## Roadmap
 
 - [x] Authentication and authorization with ASP.NET Core Identity and JWT
@@ -185,6 +201,7 @@ Then open `http://localhost:4200`. Log in with one of the demo accounts above �
 - [x] Angular storefront and admin area
 - [ ] Coupons, wishlist, and product reviews
 - [ ] Unit and integration tests
+- [x] Free hosted demo deployment (Render, Neon, Upstash, Cloudflare Pages)
 - [ ] Docker Compose and GitHub Actions CI
 
 ## Author

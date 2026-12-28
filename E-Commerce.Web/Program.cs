@@ -14,6 +14,7 @@ using E_Commerce.Web.Extensions;
 using E_Commerce.Web.Factories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,11 +37,13 @@ namespace E_Commerce.Web
             #region Add services to the container
 
             builder.Services.AddControllers();
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?? new[] { "http://localhost:4200" };
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AngularClient", policy =>
                 {
-                    policy.WithOrigins("http://localhost:4200")
+                    policy.WithOrigins(allowedOrigins)
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
@@ -73,13 +76,23 @@ namespace E_Commerce.Web
                     }
                 });
             });
+            // Local development uses SQL Server. The free hosted demo uses
+            // PostgreSQL (Neon), selected with DatabaseProvider=Postgres.
+            var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+            var usePostgres = string.Equals(databaseProvider, "Postgres", StringComparison.OrdinalIgnoreCase);
             builder.Services.AddDbContext<StoreDbContext>(options =>
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+                if (usePostgres)
+                    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+                else
+                    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
             builder.Services.AddDbContext<AppIdentityDbContext>(options =>
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
+                if (usePostgres)
+                    options.UseNpgsql(builder.Configuration.GetConnectionString("IdentityConnection"));
+                else
+                    options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
             });
             builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
             {
@@ -112,7 +125,12 @@ namespace E_Commerce.Web
             builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
             {
                 var config = builder.Configuration.GetConnectionString("RedisConnection");
-                return ConnectionMultiplexer.Connect(config!);
+                var options = ConfigurationOptions.Parse(config!);
+                // Do not crash-loop the whole API if Redis is briefly
+                // unavailable (for example while a free Redis instance wakes).
+                options.AbortOnConnectFail = false;
+                options.ConnectRetry = 5;
+                return ConnectionMultiplexer.Connect(options);
             });
             builder.Services.AddScoped<IBasketRepository, BasketRepository>();
             builder.Services.AddScoped<IBasketService, BasketService>();
@@ -129,6 +147,12 @@ namespace E_Commerce.Web
             });
             #endregion
 
+            // Render (and most container hosts) tell the app which port to
+            // listen on through the PORT environment variable.
+            var port = Environment.GetEnvironmentVariable("PORT");
+            if (!string.IsNullOrWhiteSpace(port))
+                builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
             var app = builder.Build();
 
             #region Data Seeding
@@ -138,6 +162,13 @@ namespace E_Commerce.Web
 
             #region Configure the HTTP request pipeline
 
+            // Behind the hosting platform's proxy, the original scheme and
+            // client IP arrive in X-Forwarded-* headers.
+            app.UseForwardedHeaders(new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            });
+
             app.UseMiddleware<ExceptionHandlerMiddleWare>();
 
             if (app.Environment.IsDevelopment())
@@ -146,7 +177,10 @@ namespace E_Commerce.Web
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            // The host terminates HTTPS at its proxy and forwards plain
+            // HTTP to the container, so redirecting here would loop.
+            if (string.IsNullOrWhiteSpace(port))
+                app.UseHttpsRedirection();
 
 
             app.UseStaticFiles();
@@ -154,7 +188,8 @@ namespace E_Commerce.Web
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.MapControllers(); 
+            app.MapControllers();
+            app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
             #endregion
 

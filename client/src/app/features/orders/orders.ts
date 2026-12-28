@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Order, paymentMethodLabel } from '../../core/models';
@@ -7,7 +7,7 @@ import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-orders',
-  imports: [RouterLink, CurrencyPipe, DatePipe, StatusBadge],
+  imports: [RouterLink, DecimalPipe, DatePipe, StatusBadge],
   template: `
     <div class="container">
       <div class="page-head">
@@ -36,7 +36,7 @@ import { StatusBadge } from '../../shared/status-badge';
                   <td>{{ order.orderDate | date: 'mediumDate' }}</td>
                   <td>{{ itemCount(order) }}</td>
                   <td>{{ paymentMethodLabel(order.paymentMethod) }}</td>
-                  <td>{{ order.total | currency: 'EGP' : 'symbol' : '1.0-0' }}</td>
+                  <td>EGP {{ order.total | number: '1.0-0' }}</td>
                   <td><app-status-badge [status]="order.status" /></td>
                   <td><a [routerLink]="['/orders', order.id]" class="view">View</a></td>
                 </tr>

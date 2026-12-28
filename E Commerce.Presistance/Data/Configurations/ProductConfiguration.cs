@@ -1,4 +1,4 @@
-﻿using E_Commerce.Domain.Entities.ProductModule;
+using E_Commerce.Domain.Entities.ProductModule;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -24,6 +24,12 @@ namespace E_Commerce.Persistence.Data.Configurations
 
             builder.Property(X => X.Price)
                    .HasPrecision(18, 2);
+
+            // Existing rows get -1 ("stock not set yet") when the column is
+            // added, so the seeder can fill them once without ever refilling
+            // a product that genuinely sold out.
+            builder.Property(X => X.StockQuantity)
+                   .HasDefaultValue(-1);
 
             builder.HasOne(X => X.ProductBrand)
                    .WithMany()

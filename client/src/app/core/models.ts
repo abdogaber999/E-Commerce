@@ -6,6 +6,7 @@ export interface Product {
   price: number;
   productType: string;
   productBrand: string;
+  stockQuantity: number;
 }
 
 export interface Brand {

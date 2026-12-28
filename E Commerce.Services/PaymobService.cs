@@ -178,13 +178,26 @@ namespace E_Commerce.Services
                 // and a paid order is never moved back by a later failure.
                 if (Success && !Pending)
                 {
-                    if (Order.Status is OrderStatus.Pending or OrderStatus.PaymentFailed)
+                    if (Order.Status == OrderStatus.PaymentFailed)
+                    {
+                        // Stock was released when the payment failed; the
+                        // order is paid now, so reserve it again even if
+                        // it oversells.
+                        await StockHelper.ReserveAsync(_unitOfWork, Order.Items, allowOversell: true);
                         Order.Status = OrderStatus.PaymentReceived;
+                    }
+                    else if (Order.Status == OrderStatus.Pending)
+                    {
+                        Order.Status = OrderStatus.PaymentReceived;
+                    }
                 }
                 else if (!Success && !Pending)
                 {
                     if (Order.Status == OrderStatus.Pending)
+                    {
+                        await StockHelper.ReleaseAsync(_unitOfWork, Order.Items);
                         Order.Status = OrderStatus.PaymentFailed;
+                    }
                 }
                 else
                 {

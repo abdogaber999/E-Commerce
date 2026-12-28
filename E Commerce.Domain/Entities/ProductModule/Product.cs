@@ -12,6 +12,8 @@ namespace E_Commerce.Domain.Entities.ProductModule
         public string Description { get; set; } = default!;
         public string PictureUrl { get; set; } = default!;
         public decimal Price { get; set; }
+        public int StockQuantity { get; set; }
+
         // Price before the current offer, when the product is discounted.
         public decimal? OldPrice { get; set; }
 

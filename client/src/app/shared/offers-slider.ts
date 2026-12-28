@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../core/models';
@@ -10,7 +10,7 @@ import { Product } from '../core/models';
  */
 @Component({
   selector: 'app-offers-slider',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, DecimalPipe],
   template: `
     @if (offers().length) {
       <section
@@ -47,9 +47,9 @@ import { Product } from '../core/models';
                 <h3>{{ offer.name }}</h3>
                 <p>{{ offer.description }}</p>
                 <div class="price-row">
-                  <span class="price">{{ offer.price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+                  <span class="price">EGP {{ offer.price | number: '1.0-0' }}</span>
                   @if (offer.oldPrice) {
-                    <span class="old-price">{{ offer.oldPrice | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+                    <span class="old-price">EGP {{ offer.oldPrice | number: '1.0-0' }}</span>
                   }
                 </div>
                 <a class="btn btn-accent" [routerLink]="['/shop', offer.id]" [tabIndex]="i === current() ? 0 : -1">

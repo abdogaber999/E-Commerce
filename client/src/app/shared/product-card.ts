@@ -1,13 +1,14 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../core/models';
 import { BasketService } from '../core/services/basket.service';
 import { ToastService } from '../core/services/toast.service';
+import { StockBadge } from './stock-badge';
 
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, DecimalPipe, StockBadge],
   template: `
     <article class="product-card card">
       <a [routerLink]="['/shop', product().id]" class="thumb">
@@ -20,14 +21,18 @@ import { ToastService } from '../core/services/toast.service';
       <div class="body">
         <span class="brand">{{ product().productBrand }}</span>
         <a [routerLink]="['/shop', product().id]" class="name">{{ product().name }}</a>
+        <app-stock-badge [stock]="product().stockQuantity" />
         <div class="row">
           <span class="prices">
-            <span class="price">{{ product().price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+            <span class="price">EGP {{ product().price | number: '1.0-0' }}</span>
             @if (product().oldPrice) {
-              <span class="old-price">{{ product().oldPrice | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+              <span class="old-price">EGP {{ product().oldPrice | number: '1.0-0' }}</span>
             }
           </span>
-          <button type="button" class="btn btn-sm" (click)="addToBasket()">Add to basket</button>
+          <button type="button" class="btn btn-sm" [disabled]="product().stockQuantity <= 0"
+                  (click)="addToBasket()">
+            {{ product().stockQuantity <= 0 ? 'Out of stock' : 'Add to basket' }}
+          </button>
         </div>
       </div>
     </article>
@@ -45,6 +50,7 @@ import { ToastService } from '../core/services/toast.service';
     .name:hover { color: var(--accent); }
     .row { margin-top: auto; padding-top: .7rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
     .price { font-weight: 700; }
+    .btn[disabled] { opacity: .45; cursor: not-allowed; }
     .prices { display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
     .old-price { color: var(--ink-soft); text-decoration: line-through; font-size: .85rem; }
     .offer-badge { position: absolute; top: .7rem; right: .7rem; background: var(--accent); color: #fff; padding: .2rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .03em; box-shadow: var(--shadow); }
@@ -58,7 +64,7 @@ export class ProductCard {
   addToBasket(): void {
     this.basket.addItem(this.product()).subscribe({
       next: () => this.toast.success(`${this.product().name} added to your basket.`),
-      error: () => this.toast.error('Could not add the item. Is the API running?'),
+      error: (err: Error) => this.toast.error(err.message || 'Could not add the item. Is the API running?'),
     });
   }
 }

@@ -8,6 +8,7 @@ export interface Product {
   discountPercentage?: number;
   productType: string;
   productBrand: string;
+  stockQuantity: number;
 }
 
 export interface Brand {
@@ -52,6 +53,7 @@ export interface Basket {
   deliveryMethodId?: number | null;
   paymentIntentId?: string | null;
   clientSecret?: string | null;
+  paymobCheckoutUrl?: string | null;
 }
 
 export interface User {
@@ -97,19 +99,34 @@ export interface Order {
   buyerEmail: string;
   orderDate: string;
   status: OrderStatus;
-  paymentMethod: 'Card' | 'CashOnDelivery';
+  paymentMethod: PaymentMethod;
   subtotal: number;
   deliveryCost: number;
   total: number;
   clientSecret?: string | null;
+  paymobCheckoutUrl?: string | null;
   shippingAddress: Address;
   deliveryMethod: string;
   items: OrderItem[];
+}
+
+export type PaymentMethod = 'Card' | 'Paymob' | 'CashOnDelivery';
+
+export function paymentMethodLabel(method: PaymentMethod): string {
+  switch (method) {
+    case 'Card':
+      return 'Card (Stripe)';
+    case 'Paymob':
+      return 'Card (Paymob)';
+    default:
+      return 'Cash on delivery';
+  }
 }
 
 export interface CreateOrder {
   basketId: string;
   deliveryMethodId: number;
   shippingAddress: Address;
-  paymentMethod: 'Card' | 'CashOnDelivery';
+  paymentMethod: PaymentMethod;
+  phoneNumber?: string;
 }

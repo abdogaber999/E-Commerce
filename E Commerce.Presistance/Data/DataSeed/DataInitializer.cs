@@ -157,11 +157,18 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
             foreach (var Product in Products)
             {
-                var Existing = ExistingProducts.FirstOrDefault(existing =>
-                    string.Equals(existing.Name, Product.Name, StringComparison.OrdinalIgnoreCase));
+                var Existing = ExistingProducts.FirstOrDefault(product =>
+                    string.Equals(product.Name, Product.Name, StringComparison.OrdinalIgnoreCase));
 
                 if (Existing is not null)
                 {
+                    // Products that existed before inventory was added carry
+                    // the -1 default; fill their stock once from the seed.
+                    // A real stock value (including 0, sold out) is never
+                    // overwritten, so restarts do not undo order decrements.
+                    if (Existing.StockQuantity < 0)
+                        Existing.StockQuantity = Product.StockQuantity;
+
                     // Pick up seeded offers on databases created before OldPrice
                     // existed, without overwriting a price set later.
                     if (Existing.OldPrice is null && Product.OldPrice.HasValue)
@@ -211,8 +218,16 @@ namespace E_Commerce.Persistence.Data.DataSeed
 
         private async Task<List<T>> ReadSeedDataAsync<T>(string fileName)
         {
-            var FilePath = @"..\E Commerce.Presistance\Data\DataSeed\JsonFiles\" + fileName;
-            if (!File.Exists(FilePath)) throw new FileNotFoundException($"File {fileName} Is Not Exists");
+            // Published builds carry the seed files next to the app; when
+            // running from Visual Studio they are read from the project.
+            var Candidates = new[]
+            {
+                Path.Combine(AppContext.BaseDirectory, "DataSeed", "JsonFiles", fileName),
+                Path.Combine(Directory.GetCurrentDirectory(), "DataSeed", "JsonFiles", fileName),
+                Path.Combine("..", "E Commerce.Presistance", "Data", "DataSeed", "JsonFiles", fileName)
+            };
+            var FilePath = Candidates.FirstOrDefault(File.Exists);
+            if (FilePath is null) throw new FileNotFoundException($"File {fileName} Is Not Exists");
 
             using var dataStream = File.OpenRead(FilePath);
 

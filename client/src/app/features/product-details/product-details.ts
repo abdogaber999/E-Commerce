@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Product } from '../../core/models';
@@ -6,10 +6,11 @@ import { BasketService } from '../../core/services/basket.service';
 import { ProductService } from '../../core/services/product.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ProductCard } from '../../shared/product-card';
+import { StockBadge } from '../../shared/stock-badge';
 
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink, CurrencyPipe, ProductCard],
+  imports: [RouterLink, DecimalPipe, ProductCard, StockBadge],
   template: `
     <div class="container">
       @if (loading()) {
@@ -28,21 +29,27 @@ import { ProductCard } from '../../shared/product-card';
             <span class="eyebrow">{{ product()!.productBrand }} &middot; {{ product()!.productType }}</span>
             <h1>{{ product()!.name }}</h1>
             <div class="price-row">
-              <span class="price">{{ product()!.price | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+              <span class="price">EGP {{ product()!.price | number: '1.0-0' }}</span>
               @if (product()!.oldPrice) {
-                <span class="old-price">{{ product()!.oldPrice | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+                <span class="old-price">EGP {{ product()!.oldPrice | number: '1.0-0' }}</span>
                 <span class="offer-badge">Save {{ product()!.discountPercentage }}%</span>
               }
             </div>
             <p class="description">{{ product()!.description }}</p>
+            <div class="stock-line"><app-stock-badge [stock]="product()!.stockQuantity" /></div>
             <div class="buy-row">
               <div class="qty">
                 <button type="button" (click)="changeQty(-1)" aria-label="Decrease quantity">-</button>
                 <span>{{ quantity() }}</span>
-                <button type="button" (click)="changeQty(1)" aria-label="Increase quantity">+</button>
+                <button type="button" (click)="changeQty(1)" aria-label="Increase quantity"
+                        [disabled]="quantity() >= product()!.stockQuantity">+</button>
               </div>
-              <button type="button" class="btn btn-accent" (click)="addToBasket()">Add to basket</button>
-              <button type="button" class="btn btn-outline" (click)="buyNow()">Buy now</button>
+              <button type="button" class="btn btn-accent" [disabled]="product()!.stockQuantity <= 0"
+                      (click)="addToBasket()">
+                {{ product()!.stockQuantity <= 0 ? 'Out of stock' : 'Add to basket' }}
+              </button>
+              <button type="button" class="btn btn-outline" [disabled]="product()!.stockQuantity <= 0"
+                      (click)="buyNow()">Buy now</button>
             </div>
             <ul class="perks">
               <li>Cash on delivery available</li>
@@ -76,7 +83,9 @@ import { ProductCard } from '../../shared/product-card';
     .old-price { color: var(--ink-soft); text-decoration: line-through; font-size: 1.1rem; }
     .offer-badge { background: var(--accent); color: #fff; padding: .25rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 800; }
     .description { color: var(--ink-soft); font-size: 1.02rem; margin: 1.1rem 0 1.6rem; }
+    .stock-line { margin: -.6rem 0 1.2rem; font-size: 1rem; }
     .buy-row { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+    .btn[disabled], .qty button[disabled] { opacity: .45; cursor: not-allowed; }
     .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
     .qty button { width: 40px; height: 44px; border: none; background: none; font-size: 1.15rem; }
     .qty span { min-width: 28px; text-align: center; font-weight: 700; }
@@ -129,7 +138,8 @@ export class ProductDetails implements OnInit {
   }
 
   changeQty(delta: number): void {
-    this.quantity.update((q) => Math.min(10, Math.max(1, q + delta)));
+    const stock = this.product()?.stockQuantity ?? 1;
+    this.quantity.update((q) => Math.min(Math.max(stock, 1), Math.max(1, q + delta)));
   }
 
   addToBasket(): void {
@@ -137,7 +147,7 @@ export class ProductDetails implements OnInit {
     if (!product) return;
     this.basket.addItem(product, this.quantity()).subscribe({
       next: () => this.toast.success(`${product.name} added to your basket.`),
-      error: () => this.toast.error('Could not add the item. Is the API running?'),
+      error: (err: Error) => this.toast.error(err.message || 'Could not add the item. Is the API running?'),
     });
   }
 
@@ -146,7 +156,7 @@ export class ProductDetails implements OnInit {
     if (!product) return;
     this.basket.addItem(product, this.quantity()).subscribe({
       next: () => this.router.navigateByUrl('/basket'),
-      error: () => this.toast.error('Could not add the item. Is the API running?'),
+      error: (err: Error) => this.toast.error(err.message || 'Could not add the item. Is the API running?'),
     });
   }
 }

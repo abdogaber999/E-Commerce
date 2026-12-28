@@ -5,7 +5,8 @@
     "Price": 120,
     "PictureUrl": "images/products/ClassicWhiteTShirt.jpeg",
     "TypeId": 1,
-    "BrandId": 1
+    "BrandId": 1,
+    "StockQuantity": 26
   },
   {
     "Name": "Slim Fit Jeans",
@@ -13,7 +14,8 @@
     "Price": 350,
     "PictureUrl": "images/products/SlimFitJeans.jpg",
     "TypeId": 2,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 9
   },
   {
     "Name": "Denim Jacket",
@@ -22,7 +24,8 @@
     "OldPrice": 750,
     "PictureUrl": "images/products/DenimJacket.jpg",
     "TypeId": 3,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 19
   },
   {
     "Name": "Cotton Hoodie",
@@ -30,7 +33,8 @@
     "Price": 400,
     "PictureUrl": "images/products/CottonHoodie.jpg",
     "TypeId": 1,
-    "BrandId": 3
+    "BrandId": 3,
+    "StockQuantity": 18
   },
   {
     "Name": "Formal Blazer",
@@ -39,7 +43,8 @@
     "OldPrice": 1200,
     "PictureUrl": "images/products/FormalBlazer.jpg",
     "TypeId": 3,
-    "BrandId": 4
+    "BrandId": 4,
+    "StockQuantity": 26
   },
   {
     "Name": "Summer Floral Dress",
@@ -48,7 +53,8 @@
     "OldPrice": 800,
     "PictureUrl": "images/products/SummerFloralDress.jpg",
     "TypeId": 3,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 42
   },
   {
     "Name": "Men's Leather Jacket",
@@ -57,7 +63,8 @@
     "OldPrice": 1800,
     "PictureUrl": "images/products/MensLeatherJacket.jpg",
     "TypeId": 3,
-    "BrandId": 6
+    "BrandId": 6,
+    "StockQuantity": 6
   },
   {
     "Name": "Casual Sneakers",
@@ -65,7 +72,8 @@
     "Price": 600,
     "PictureUrl": "images/products/CasualSneakers.jpg",
     "TypeId": 4,
-    "BrandId": 3
+    "BrandId": 3,
+    "StockQuantity": 3
   },
   {
     "Name": "Classic Black Dress Pants",
@@ -73,7 +81,8 @@
     "Price": 400,
     "PictureUrl": "images/products/ClassicBlackDressPants.jpg",
     "TypeId": 2,
-    "BrandId": 1
+    "BrandId": 1,
+    "StockQuantity": 6
   },
   {
     "Name": "Knitted Sweater",
@@ -81,7 +90,8 @@
     "Price": 380,
     "PictureUrl": "images/products/KnittedSweater.jpg",
     "TypeId": 1,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 68
   },
   {
     "Name": "Men's Polo Shirt",
@@ -89,7 +99,8 @@
     "Price": 200,
     "PictureUrl": "images/products/MensPoloShirt.jpg",
     "TypeId": 1,
-    "BrandId": 4
+    "BrandId": 4,
+    "StockQuantity": 43
   },
   {
     "Name": "Women's Trench Coat",
@@ -98,7 +109,8 @@
     "OldPrice": 1400,
     "PictureUrl": "images/products/WomensTrenchCoat.jpeg",
     "TypeId": 3,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 72
   },
   {
     "Name": "Wool Scarf",
@@ -107,7 +119,8 @@
     "OldPrice": 250,
     "PictureUrl": "images/products/WoolScarf.jpg",
     "TypeId": 4,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 50
   },
   {
     "Name": "Essential Crew-Neck T-Shirt",
@@ -115,7 +128,8 @@
     "Price": 170,
     "PictureUrl": "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 1
+    "BrandId": 1,
+    "StockQuantity": 15
   },
   {
     "Name": "Graphic Print T-Shirt",
@@ -123,7 +137,8 @@
     "Price": 260,
     "PictureUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 8
+    "BrandId": 8,
+    "StockQuantity": 5
   },
   {
     "Name": "Long-Sleeve Denim Shirt",
@@ -131,7 +146,8 @@
     "Price": 540,
     "PictureUrl": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 6
+    "BrandId": 6,
+    "StockQuantity": 9
   },
   {
     "Name": "Printed Cotton T-Shirt",
@@ -139,7 +155,8 @@
     "Price": 240,
     "PictureUrl": "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 8
+    "BrandId": 8,
+    "StockQuantity": 58
   },
   {
     "Name": "Utility Street Jacket",
@@ -147,7 +164,8 @@
     "Price": 760,
     "PictureUrl": "https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 9
+    "BrandId": 9,
+    "StockQuantity": 7
   },
   {
     "Name": "Oversized Sweatshirt",
@@ -155,7 +173,8 @@
     "Price": 420,
     "PictureUrl": "https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 11
+    "BrandId": 11,
+    "StockQuantity": 34
   },
   {
     "Name": "Sheer Evening Top",
@@ -163,7 +182,8 @@
     "Price": 390,
     "PictureUrl": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 10
+    "BrandId": 10,
+    "StockQuantity": 42
   },
   {
     "Name": "Slim Fit Two-Piece Suit",
@@ -172,7 +192,8 @@
     "OldPrice": 3200,
     "PictureUrl": "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 58
   },
   {
     "Name": "Distressed Skinny Jeans",
@@ -180,7 +201,8 @@
     "Price": 680,
     "PictureUrl": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 6
+    "BrandId": 6,
+    "StockQuantity": 28
   },
   {
     "Name": "Tapered Jogger Trousers",
@@ -188,7 +210,8 @@
     "Price": 520,
     "PictureUrl": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 26
   },
   {
     "Name": "Slim Chino Pants",
@@ -196,7 +219,8 @@
     "Price": 560,
     "PictureUrl": "https://images.unsplash.com/photo-1584865288642-42078afe6942?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 12
+    "BrandId": 12,
+    "StockQuantity": 63
   },
   {
     "Name": "Logo Print T-Shirt",
@@ -204,7 +228,8 @@
     "Price": 230,
     "PictureUrl": "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80",
     "TypeId": 1,
-    "BrandId": 9
+    "BrandId": 9,
+    "StockQuantity": 27
   },
   {
     "Name": "Ripped Denim Shorts",
@@ -212,7 +237,8 @@
     "Price": 320,
     "PictureUrl": "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 1
+    "BrandId": 1,
+    "StockQuantity": 60
   },
   {
     "Name": "Straight Fit Jeans",
@@ -220,7 +246,8 @@
     "Price": 720,
     "PictureUrl": "https://images.unsplash.com/photo-1565084888279-aca607ecce0c?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 6
+    "BrandId": 6,
+    "StockQuantity": 59
   },
   {
     "Name": "Light Wash Skinny Jeans",
@@ -228,7 +255,8 @@
     "Price": 640,
     "PictureUrl": "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 8
+    "BrandId": 8,
+    "StockQuantity": 48
   },
   {
     "Name": "Wide-Leg Black Jeans",
@@ -236,7 +264,8 @@
     "Price": 780,
     "PictureUrl": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 20
   },
   {
     "Name": "Trucker Denim Jacket",
@@ -244,7 +273,8 @@
     "Price": 980,
     "PictureUrl": "https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 6
+    "BrandId": 6,
+    "StockQuantity": 73
   },
   {
     "Name": "Camel Wrap Coat",
@@ -253,7 +283,8 @@
     "OldPrice": 2200,
     "PictureUrl": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 30
   },
   {
     "Name": "Red Evening Gown",
@@ -262,7 +293,8 @@
     "OldPrice": 2600,
     "PictureUrl": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 63
   },
   {
     "Name": "Floral Fit-and-Flare Dress",
@@ -270,7 +302,8 @@
     "Price": 840,
     "PictureUrl": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 10
+    "BrandId": 10,
+    "StockQuantity": 25
   },
   {
     "Name": "Biker Leather Jacket",
@@ -279,7 +312,8 @@
     "OldPrice": 2500,
     "PictureUrl": "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 8
+    "BrandId": 8,
+    "StockQuantity": 52
   },
   {
     "Name": "Floral Wrap Dress",
@@ -287,7 +321,8 @@
     "Price": 690,
     "PictureUrl": "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 1
+    "BrandId": 1,
+    "StockQuantity": 61
   },
   {
     "Name": "Hooded Utility Jacket",
@@ -295,7 +330,8 @@
     "Price": 920,
     "PictureUrl": "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=80",
     "TypeId": 3,
-    "BrandId": 11
+    "BrandId": 11,
+    "StockQuantity": 39
   },
   {
     "Name": "Striped Wide-Leg Pants",
@@ -303,7 +339,8 @@
     "Price": 610,
     "PictureUrl": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 10
+    "BrandId": 10,
+    "StockQuantity": 23
   },
   {
     "Name": "Retro Leather Sneakers",
@@ -311,7 +348,8 @@
     "Price": 1650,
     "PictureUrl": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 3
+    "BrandId": 3,
+    "StockQuantity": 20
   },
   {
     "Name": "Basketball Shoes",
@@ -320,7 +358,8 @@
     "OldPrice": 2600,
     "PictureUrl": "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 3
+    "BrandId": 3,
+    "StockQuantity": 44
   },
   {
     "Name": "Leather Ankle Boots",
@@ -328,7 +367,8 @@
     "Price": 1420,
     "PictureUrl": "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 2
+    "BrandId": 2,
+    "StockQuantity": 52
   },
   {
     "Name": "Floral Stiletto Heels",
@@ -336,7 +376,8 @@
     "Price": 880,
     "PictureUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 4
   },
   {
     "Name": "Canvas Tote Bag",
@@ -345,7 +386,8 @@
     "OldPrice": 350,
     "PictureUrl": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 1
+    "BrandId": 1,
+    "StockQuantity": 44
   },
   {
     "Name": "Structured Top-Handle Bag",
@@ -354,7 +396,8 @@
     "OldPrice": 1600,
     "PictureUrl": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 5
+    "BrandId": 5,
+    "StockQuantity": 27
   },
   {
     "Name": "Leather Belt",
@@ -362,7 +405,8 @@
     "Price": 290,
     "PictureUrl": "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 6
+    "BrandId": 6,
+    "StockQuantity": 63
   },
   {
     "Name": "Classic Baseball Cap",
@@ -370,7 +414,8 @@
     "Price": 240,
     "PictureUrl": "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 3
+    "BrandId": 3,
+    "StockQuantity": 50
   },
   {
     "Name": "Wayfarer Sunglasses",
@@ -378,7 +423,8 @@
     "Price": 340,
     "PictureUrl": "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 9
+    "BrandId": 9,
+    "StockQuantity": 73
   },
   {
     "Name": "Smart Watch",
@@ -387,7 +433,8 @@
     "OldPrice": 1750,
     "PictureUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 4
+    "BrandId": 4,
+    "StockQuantity": 61
   },
   {
     "Name": "Embroidered Baseball Cap",
@@ -395,7 +442,8 @@
     "Price": 220,
     "PictureUrl": "https://images.unsplash.com/photo-1534215754734-18e55d13e346?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 9
+    "BrandId": 9,
+    "StockQuantity": 5
   },
   {
     "Name": "Everyday Backpack",
@@ -404,7 +452,8 @@
     "OldPrice": 1100,
     "PictureUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
     "TypeId": 4,
-    "BrandId": 7
+    "BrandId": 7,
+    "StockQuantity": 62
   },
   {
     "Name": "Relaxed Fit Trousers",
@@ -412,7 +461,8 @@
     "Price": 540,
     "PictureUrl": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=900&q=80",
     "TypeId": 2,
-    "BrandId": 12
+    "BrandId": 12,
+    "StockQuantity": 60
   },
   {
     "Name": "High-Waist Training Leggings",
@@ -420,7 +470,8 @@
     "Price": 620,
     "PictureUrl": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80",
     "TypeId": 5,
-    "BrandId": 3
+    "BrandId": 3,
+    "StockQuantity": 41
   },
   {
     "Name": "Seamless Workout Set",
@@ -428,7 +479,8 @@
     "Price": 890,
     "PictureUrl": "https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=900&q=80",
     "TypeId": 5,
-    "BrandId": 8
+    "BrandId": 8,
+    "StockQuantity": 49
   },
   {
     "Name": "Cross-Back Sports Bra",
@@ -436,7 +488,8 @@
     "Price": 460,
     "PictureUrl": "https://images.unsplash.com/photo-1552196563-55cd4e45efb3?auto=format&fit=crop&w=900&q=80",
     "TypeId": 5,
-    "BrandId": 7
+    "BrandId": 7,
+    "StockQuantity": 4
   },
   {
     "Name": "Training Joggers",
@@ -444,7 +497,8 @@
     "Price": 480,
     "PictureUrl": "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=80",
     "TypeId": 5,
-    "BrandId": 4
+    "BrandId": 4,
+    "StockQuantity": 36
   },
   {
     "Name": "Racerback Training Tank",
@@ -452,7 +506,8 @@
     "Price": 300,
     "PictureUrl": "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=900&q=80",
     "TypeId": 5,
-    "BrandId": 7
+    "BrandId": 7,
+    "StockQuantity": 46
   },
   {
     "Name": "Flex Yoga Leggings",
@@ -460,6 +515,7 @@
     "Price": 560,
     "PictureUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
     "TypeId": 5,
-    "BrandId": 10
+    "BrandId": 10,
+    "StockQuantity": 35
   }
 ]

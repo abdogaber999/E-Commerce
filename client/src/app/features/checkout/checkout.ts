@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
 
 @Component({
   selector: 'app-checkout',
-  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe],
+  imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
   template: `
     <div class="container">
       <div class="page-head">
@@ -68,7 +68,7 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
                       <strong>{{ method.shortName }}</strong>
                       <small>{{ method.description }} &middot; {{ method.deliveryTime }}</small>
                     </span>
-                    <strong>{{ method.cost | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong>
+                    <strong>EGP {{ method.cost | number: '1.0-0' }}</strong>
                   </label>
                 }
               </section>
@@ -117,13 +117,13 @@ import { apiErrorMessage, ToastService } from '../../core/services/toast.service
               @for (item of basket.basket()!.items; track item.id) {
                 <div class="row item-row">
                   <span>{{ item.productName }} <small>&times; {{ item.quantity }}</small></span>
-                  <span>{{ item.price * item.quantity | currency: 'EGP' : 'symbol' : '1.0-0' }}</span>
+                  <span>EGP {{ item.price * item.quantity | number: '1.0-0' }}</span>
                 </div>
               }
               <hr />
-              <div class="row"><span>Subtotal</span><span>{{ basket.subtotal() | currency: 'EGP' : 'symbol' : '1.0-0' }}</span></div>
-              <div class="row"><span>Delivery</span><span>{{ deliveryCost() | currency: 'EGP' : 'symbol' : '1.0-0' }}</span></div>
-              <div class="row total"><span>Total</span><strong>{{ total() | currency: 'EGP' : 'symbol' : '1.0-0' }}</strong></div>
+              <div class="row"><span>Subtotal</span><span>EGP {{ basket.subtotal() | number: '1.0-0' }}</span></div>
+              <div class="row"><span>Delivery</span><span>EGP {{ deliveryCost() | number: '1.0-0' }}</span></div>
+              <div class="row total"><span>Total</span><strong>EGP {{ total() | number: '1.0-0' }}</strong></div>
               @if (error()) { <div class="form-error">{{ error() }}</div> }
               <button type="submit" class="btn btn-accent place-order" [disabled]="form.invalid || submitting() || !selectedDeliveryId()">
                 {{ submitting() ? 'Placing order...' : 'Place order' }}

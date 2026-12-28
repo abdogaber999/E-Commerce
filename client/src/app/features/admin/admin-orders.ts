@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +10,7 @@ import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [RouterLink, FormsModule, CurrencyPipe, DatePipe, StatusBadge],
+  imports: [RouterLink, FormsModule, DecimalPipe, DatePipe, StatusBadge],
   template: `
     @if (loading()) {
       <div class="spinner"></div>
@@ -29,7 +29,7 @@ import { StatusBadge } from '../../shared/status-badge';
                 <td>{{ order.buyerEmail }}</td>
                 <td>{{ order.orderDate | date: 'mediumDate' }}</td>
                 <td>{{ order.paymentMethod === 'Card' ? 'Card' : 'Cash on delivery' }}</td>
-                <td>{{ order.total | currency: 'EGP' : 'symbol' : '1.0-0' }}</td>
+                <td>EGP {{ order.total | number: '1.0-0' }}</td>
                 <td><app-status-badge [status]="order.status" /></td>
                 <td>
                   <select class="input status-select" [ngModel]="order.status"

@@ -7,6 +7,8 @@
     <RootNamespace>E_Commerce.Web</RootNamespace>
     <UserSecretsId>a750a9ed-29e2-4afb-a582-f098f529ce74</UserSecretsId>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <RuntimeIdentifier Condition="'$(OS)' == 'Windows_NT'">win-x64</RuntimeIdentifier>
+    <PublishSelfContained Condition="'$(OS)' == 'Windows_NT'">true</PublishSelfContained>
   </PropertyGroup>
 
   <ItemGroup>
